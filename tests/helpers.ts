@@ -6,9 +6,8 @@ import { TEST_ENV } from "./services.mjs";
 export const db = new PrismaClient({ datasourceUrl: TEST_ENV.DATABASE_URL });
 
 export const resetDb = async () => {
-    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("127.0.0.1:55432")) {
-        throw new Error("Refusing to run against a database that isn't the test database");
-    }
+    const [{ name }] = await db.$queryRaw<{ name: string }[]>`SELECT current_database()::text AS name`;
+    if (name !== "smarthome_test") throw new Error(`Refusing to clear the database "${name}"`);
     await db.$transaction([
         db.scenePlug.deleteMany(),
         db.deviceData.deleteMany(),

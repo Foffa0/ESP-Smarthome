@@ -1,9 +1,11 @@
 "use client"
+import Button from "@components/Button";
+import Message from "@components/Message";
 
-const Error = () => {
+export default function ErrorPage({ reset }: { reset(): void }) {
     return (
-        <div className="error text-white">Error</div>
-    )
+        <Message title="Something went wrong" body="This page couldn't be shown.">
+            <Button kind="primary" onClick={reset}>Try again</Button>
+        </Message>
+    );
 }
-
-export default Error;

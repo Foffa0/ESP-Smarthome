@@ -2,74 +2,155 @@
 @tailwind components;
 @tailwind utilities;
 
-
+/* Everything here is neutral on purpose: the lights are the only thing with a color. */
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  color-scheme: light dark;
+  --bg: #e6e8e6;
+  --panel: #f7f8f7;
+  --ink: #171a19;
+  --muted: #59605d;
+  --line: #cdd2cf;
+  --danger: #b3261e;
+  --wall: #101211;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
+    --bg: #131514;
+    --panel: #1e2120;
+    --ink: #eef0ee;
+    --muted: #9ba39f;
+    --line: #333836;
+    --danger: #ff8a80;
   }
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
+  background: var(--bg);
+  color: var(--ink);
 }
 
-.main {
-  position: fixed;
-  width: 100vw;
-  height: 100dvh;
-  top: -10%;
-  left: 0;
-  background-image: url("../public/assets/img/background.svg");
-  background-position: 0;
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
-.device-bg {
+/* A light on a dark wall. --paint is what it shows, --level how bright it is (0 to 1). */
+.wall {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#1b1e1d, var(--wall));
+}
+
+.wall .glow {
+  position: absolute;
+  inset: 0;
+  background: var(--paint);
+  opacity: var(--level);
+  transition: opacity 0.5s;
+  mask-image: radial-gradient(circle at 50% 52%, #000 5%, rgb(0 0 0 / 0.35) 35%, transparent 72%);
+}
+
+.wall .fixture {
+  position: absolute;
+  background: linear-gradient(var(--unlit), var(--unlit)), var(--paint);
+  --unlit: #3a403e;
+}
+
+.wall[data-lit] .fixture {
+  --unlit: transparent;
+}
+
+/* An LED strip mounted near the top, shining down the wall */
+.wall[data-kind="strip"] .glow {
+  mask-image:
+    linear-gradient(to bottom, transparent 6%, #000 24%, rgb(0 0 0 / 0.4) 55%, transparent 100%),
+    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-composite: intersect;
+}
+
+.wall[data-kind="strip"] .fixture {
+  inset: 22% 9% auto;
+  height: max(5px, 3%);
+  border-radius: 99px;
+}
+
+/* A bulb hanging from the ceiling */
+.wall[data-kind="bulb"] .fixture {
+  top: 38%;
+  left: 50%;
+  height: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+.wall[data-kind="bulb"] .cord {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 12%;
+  max-width: 28px;
+  height: 40%;
+  translate: -50% 0;
+  background:
+    linear-gradient(#59605d, #59605d) bottom / 100% 26% no-repeat,
+    linear-gradient(#59605d, #59605d) top / 2px 80% no-repeat;
+}
+
+/* A panel of LEDs */
+.wall[data-kind="matrix"] .fixture {
+  top: 50%;
+  left: 50%;
+  height: 68%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  mask: radial-gradient(circle, #000 40%, transparent 46%) 0 0 / 12.5% 12.5%;
+}
+
+/* A native range input on top of a track that is drawn separately */
+.slider {
+  appearance: none;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  background-image: url("../public/assets/img/background-blobs.svg");
-  background-position: center;
-  background-repeat: no-repeat;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
-.popup_tabs,
-.colorpicker,
-.color-picker-panel {
-  background-color: rgb(15 23 42) !important;
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #0003;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0005;
 }
 
-.input_rgba input {
-  background-color: rgb(28, 37, 59) !important;
-  color: whitesmoke !important;
-  box-shadow: 0px 0px 0px 2px #20242b !important;
+.slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #0003;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0005;
 }
 
-.active-shadow {
-  box-shadow: 0 0px 15px 3px rgba(255, 255, 255, 0.1), 0 4px 6px -4px rgba(250, 250, 250, 0.1) !important;
+.slider:disabled {
+  cursor: default;
 }
 
-.skeleton {
-  animation: skeleton-loading 1s linear infinite alternate;
+dialog::backdrop {
+  background: #000a;
 }
 
-@keyframes skeleton-loading {
-  0% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0.3;
-  }
-}
-
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

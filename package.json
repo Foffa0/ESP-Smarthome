@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run --project unit",
-    "test:integration": "vitest run --project integration"
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
@@ -24,7 +25,8 @@
     "swr": "^2.5.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.0.1",
