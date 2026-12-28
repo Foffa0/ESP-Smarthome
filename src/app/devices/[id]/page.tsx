@@ -2,7 +2,7 @@
 import "@styles/globals.css";
 import Image from "next/image";
 import { Range, getTrackBackground } from 'react-range';
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import Wheel from '@uiw/react-color-wheel';
 import { rgbaToHsva, rgbaToHex, rgbaToRgb, getContrastingColor } from '@uiw/color-convert';
 import Swatch from '@uiw/react-color-swatch';
@@ -37,9 +37,10 @@ const fetcher = (url:string) => fetch(url, { cache: 'no-store' }).then(r => r.js
 export default function DeviceControl({ 
     params
 }: {
-    params: {id: string}
+    params: Promise<{id: string}>
 }) {
-    const { data, error, isLoading } = useSWR(`http://192.168.1.10:7006/api/device?id=${params.id}`, fetcher)
+    const { id } = use(params);
+    const { data, error, isLoading } = useSWR(`http://192.168.1.10:7006/api/device?id=${id}`, fetcher)
     const [isExtractingData, setIsExtractingData] = useState(true);
     
     const [brightness, setBrightness] = useState([60]);
@@ -125,7 +126,7 @@ export default function DeviceControl({
             mode: mode,
             parameter: parameter,
             brightness: brightness[0],
-            id: Number(params.id),
+            id: Number(id),
             type: data.device.type,
             name: data.device.name,
             effects: data.device.effects

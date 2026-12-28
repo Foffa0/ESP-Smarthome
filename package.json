@@ -5,27 +5,26 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
-    "@uiw/react-color-swatch": "^2.1.1",
-    "@uiw/react-color-wheel": "^2.1.1",
+    "@uiw/react-color-swatch": "^2.10.15",
+    "@uiw/react-color-wheel": "^2.10.15",
     "clsx": "^2.1.0",
     "mqtt": "^5.10.3",
-    "next": "^14.2.35",
-    "react": "^18",
-    "react-dom": "^18",
-    "react-gcolor-picker": "^1.3.3",
-    "react-range": "^1.8.14",
-    "sharp": "^0.35.3",
-    "swr": "^2.2.5"
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-gcolor-picker": "^1.3.5",
+    "react-range": "^1.10.0",
+    "sharp": "^0.35.6",
+    "swr": "^2.5.1"
   },
   "devDependencies": {
     "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.0.1",
     "postcss": "^8",
     "prisma": "^5.18.0",
