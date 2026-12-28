@@ -65,13 +65,6 @@ const text = (body: Body, field: string, maxLength: number): string => {
     return value;
 };
 
-export const parseIdParam = (value: string | null): number => {
-    if (value === null || !/^\d{1,10}$/.test(value) || Number(value) > MAX_INT) {
-        throw new ValidationError("id must be a number");
-    }
-    return Number(value);
-};
-
 export const parseId = async (request: Request): Promise<number> =>
     int(await parseBody(request), "id", 0, MAX_INT);
 

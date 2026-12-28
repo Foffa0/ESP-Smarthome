@@ -11,26 +11,6 @@ export interface Look {
     brightness: number,
 }
 
-export interface IDevice {
-    id: number,
-    type: number,
-    name: string,
-    effects: string[],
-    status: number,
-    mode: Mode,
-    parameter: string,
-    brightness: number,
-}
-
-export interface IScene {
-    id: number,
-    name: string,
-    fadeTime: number,
-    dimmerFadeTime: number,
-    devices: IDevice[],
-}
-
-
 export type LightState = "on" | "off" | "starting" | "offline" | "unreachable";
 
 export interface Light extends Look {
