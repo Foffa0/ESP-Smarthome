@@ -1,21 +1,35 @@
 import { IDevice, Mode } from "@db/data";
+import { BrokerDownError } from "@lib/mqtt";
 
 // Upper limit of a Postgres INTEGER column
 const MAX_INT = 2147483647;
 
 type Body = Record<string, unknown>;
 
-export class ValidationError extends Error {}
+// An error whose message is meant for the person using the site
+export class HttpError extends Error {
+    constructor(readonly status: number, message: string) {
+        super(message);
+    }
+}
 
-// Turns a ValidationError into a 400 response. The body is plain text on purpose: the
-// frontend's r.json() then fails and shows its error state instead of using the message as data.
+export class ValidationError extends HttpError {
+    constructor(message: string) {
+        super(400, message);
+    }
+}
+
+// Turns expected errors into plain text responses, which the frontend shows as they are
 export const withValidation = (handler: (request: Request) => Promise<Response>) =>
     async (request: Request) => {
         try {
             return await handler(request);
         } catch (error) {
-            if (error instanceof ValidationError) {
-                return new Response(error.message, { status: 400 });
+            if (error instanceof HttpError) {
+                return new Response(error.message, { status: error.status });
+            }
+            if (error instanceof BrokerDownError) {
+                return new Response("No connection to the lights", { status: 503 });
             }
             throw error;
         }
@@ -108,4 +122,42 @@ export const parseScene = async (request: Request) => {
         fadeTime: int(body, "fadeTime", 0, 100),
         dimmerFadeTime: int(body, "dimmerFadeTime", 0, 50),
     };
+};
+
+const boolean = (body: Body, field: string): boolean => {
+    const value = body[field];
+    if (typeof value !== "boolean") {
+        throw new ValidationError(`${field} must be true or false`);
+    }
+    return value;
+};
+
+const ids = (body: Body, field: string): number[] => {
+    const value = body[field];
+    if (!Array.isArray(value) || value.length > 100
+        || !value.every((id) => Number.isInteger(id) && id >= 0 && id <= MAX_INT)) {
+        throw new ValidationError(`${field} must be a list of ids`);
+    }
+    return [...new Set<number>(value)];
+};
+
+const plugFields = (body: Body) => {
+    const mqttPrefix = text(body, "mqttPrefix", 300);
+    // Has to be a single topic level without wildcards, because it becomes part of a topic
+    if (!/^[A-Za-z0-9_.-]+$/.test(mqttPrefix)) {
+        throw new ValidationError("The MQTT prefix can only contain letters, digits, _, - and .");
+    }
+    return { name: text(body, "name", 100), mqttPrefix, deviceIds: ids(body, "deviceIds") };
+};
+
+export const parsePlug = async (request: Request) => plugFields(await parseBody(request));
+
+export const parsePlugUpdate = async (request: Request) => {
+    const body = await parseBody(request);
+    return { id: int(body, "id", 0, MAX_INT), ...plugFields(body) };
+};
+
+export const parsePower = async (request: Request) => {
+    const body = await parseBody(request);
+    return { id: int(body, "id", 0, MAX_INT), on: boolean(body, "on") };
 };

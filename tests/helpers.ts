@@ -1,4 +1,5 @@
 import { PrismaClient, type Device, type Plug, type Prisma } from "@prisma/client";
+import { getMqtt, isConnected } from "@lib/mqtt";
 import { TEST_ENV } from "./services.mjs";
 
 // Always the test database, whatever DATABASE_URL says
@@ -32,4 +33,23 @@ export const until = async (check: () => Promise<boolean> | boolean, ms = 2000) 
         if (Date.now() > end) throw new Error(`Not true within ${ms} ms: ${check}`);
         await new Promise((resolve) => setTimeout(resolve, 25));
     }
+};
+
+export const post = (handler: (request: Request) => Promise<Response>, body: unknown) =>
+    handler(new Request("http://site.test", { method: "POST", body: JSON.stringify(body) }));
+
+// Starts the site's own MQTT connection
+export const connectSite = async () => {
+    getMqtt();
+    await until(isConnected);
+    await new Promise((resolve) => setTimeout(resolve, 100)); // let it finish subscribing
+};
+
+// Makes the site believe the broker is gone, until the returned function is called
+export const brokerDown = () => {
+    const client = getMqtt();
+    Object.defineProperty(client, "connected", { value: false, configurable: true, writable: true });
+    return () => {
+        Object.defineProperty(client, "connected", { value: true, configurable: true, writable: true });
+    };
 };
