@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { TEST_ENV } from "./tests/services";
 
 const src = (folder: string) => fileURLToPath(new URL(`./src/${folder}`, import.meta.url));
 
@@ -30,6 +31,8 @@ export default defineConfig({
                 test: {
                     name: "integration",
                     include: ["tests/integration/**/*.test.ts"],
+                    globalSetup: "tests/integration/setup.ts",
+                    env: TEST_ENV,
                     fileParallelism: false,
                 },
             },

@@ -21,6 +21,33 @@ model Device {
   status Int
   effects Effect[]
   deviceDatas DeviceData[]
+  registeredAt DateTime? // when the ESP last connected to the broker
+  plug Plug? @relation(fields: [plugId], references: [id], onDelete: SetNull)
+  plugId Int?
+}
+
+// A Shelly plug that cuts the power of the lights connected to it
+model Plug {
+  id Int @id @default(autoincrement())
+  name String
+  mqttPrefix String @unique
+  on Boolean? // as last reported by the plug
+  online Boolean @default(false)
+  power Float? // watts
+  onSince DateTime?
+  devices Device[]
+  scenes ScenePlug[]
+}
+
+model ScenePlug {
+  id Int @id @default(autoincrement())
+  scene Scene @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  sceneId Int
+  plug Plug @relation(fields: [plugId], references: [id], onDelete: Cascade)
+  plugId Int
+  on Boolean
+
+  @@unique([sceneId, plugId])
 }
 
 model Effect {
@@ -35,6 +62,7 @@ model Scene {
   fadeTime Int @default(0)
   dimmerFadeTime Int @default(0)
   devices DeviceData[]
+  plugs ScenePlug[]
 }
 
 model DeviceData {

@@ -1,0 +1,23 @@
+# Throwaway services for the integration and end-to-end tests. Nothing is kept.
+name: smarthome-test
+services:
+    db:
+        image: postgres:16
+        environment:
+            - POSTGRES_USER=test
+            - POSTGRES_PASSWORD=test
+            - POSTGRES_DB=smarthome_test
+        tmpfs:
+            - /var/lib/postgresql/data
+        ports:
+            - "127.0.0.1:55432:5432"
+        healthcheck:
+            test: pg_isready -U test -d smarthome_test -h 127.0.0.1
+            interval: 1s
+            retries: 30
+    broker:
+        image: eclipse-mosquitto:2
+        volumes:
+            - ./tests/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+        ports:
+            - "127.0.0.1:51883:1883"

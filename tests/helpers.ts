@@ -1,0 +1,35 @@
+import { PrismaClient, type Device, type Plug, type Prisma } from "@prisma/client";
+import { TEST_ENV } from "./services";
+
+// Always the test database, whatever DATABASE_URL says
+export const db = new PrismaClient({ datasourceUrl: TEST_ENV.DATABASE_URL });
+
+export const resetDb = async () => {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost:55432")) {
+        throw new Error("Refusing to run against a database that isn't the test database");
+    }
+    await db.$transaction([
+        db.scenePlug.deleteMany(),
+        db.deviceData.deleteMany(),
+        db.effect.deleteMany(),
+        db.scene.deleteMany(),
+        db.device.deleteMany(),
+        db.plug.deleteMany(),
+    ]);
+};
+
+export const seedLight = (over: Partial<Prisma.DeviceUncheckedCreateInput> = {}): Promise<Device> =>
+    db.device.create({
+        data: { id: 1, type: 0, name: "Strip", status: 1, mode: 0, parameter: "10,20,30", brightness: 100, ...over },
+    });
+
+export const seedPlug = (over: Partial<Prisma.PlugUncheckedCreateInput> = {}): Promise<Plug> =>
+    db.plug.create({ data: { name: "Desk plug", mqttPrefix: "desk", on: true, online: true, onSince: new Date(), ...over } });
+
+export const until = async (check: () => Promise<boolean> | boolean, ms = 2000) => {
+    const end = Date.now() + ms;
+    while (!(await check())) {
+        if (Date.now() > end) throw new Error(`Not true within ${ms} ms: ${check}`);
+        await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+};

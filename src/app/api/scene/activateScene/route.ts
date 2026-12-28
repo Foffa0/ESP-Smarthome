@@ -37,7 +37,7 @@ export const POST = withValidation(async (request) => {
       where: {
         id: scene.devices[i].deviceId,
       }
-    }) as IDeviceFadeRate;
+    });
     
     if (dev == null) continue;
     
