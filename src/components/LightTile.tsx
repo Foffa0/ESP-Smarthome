@@ -5,19 +5,24 @@ import { useState } from "react";
 import type { Light, PlugInfo } from "@db/data";
 import { lookBackground } from "@lib/look";
 import type { HomeControls } from "@lib/useHome";
+import Button from "@components/Button";
+import ConfirmDialog from "@components/ConfirmDialog";
 import LightPreview from "@components/LightPreview";
 import { lightText } from "@components/lightText";
 import PlugSwitch from "@components/PlugSwitch";
 import Slider from "@components/Slider";
 
 // plug is only given if it powers nothing but this light
-export default function LightTile({ light, plug, home, framed = false }: {
+export default function LightTile({ light, plug, home, framed = false, onEditPlug }: {
     light: Light;
     plug?: PlugInfo;
     home: HomeControls;
     framed?: boolean; // whether it sits inside of a plug's frame
+    onEditPlug?(plug: PlugInfo): void; // only given while editing
 }) {
     const [dragged, setDragged] = useState<number | null>(null);
+    const [deleting, setDeleting] = useState(false);
+    const editing = onEditPlug !== undefined;
     const { mode, parameter } = light;
     const shown = { ...light, brightness: dragged ?? light.brightness };
     const adjustable = light.state !== "off" && light.state !== "unreachable";
@@ -32,7 +37,15 @@ export default function LightTile({ light, plug, home, framed = false }: {
                 <p className="truncate px-4 tabular-nums text-muted">{lightText(shown)}</p>
             </Link>
             <div className="mt-auto px-4 pb-3">
-                {adjustable && (
+                {editing && (
+                    <div className="grid gap-2 pt-3">
+                        {plug && <Button onClick={() => onEditPlug(plug)}>Edit plug</Button>}
+                        <Button className="text-danger" aria-label={`Delete ${light.name}`} onClick={() => setDeleting(true)}>
+                            Delete
+                        </Button>
+                    </div>
+                )}
+                {!editing && adjustable && (
                     <Slider
                         label={`Brightness of ${light.name}`}
                         min={0}
@@ -47,12 +60,21 @@ export default function LightTile({ light, plug, home, framed = false }: {
                         }}
                     />
                 )}
-                {plug && (
+                {!editing && plug && (
                     <div className="flex justify-end">
                         <PlugSwitch plug={plug} label={`Power of ${light.name}`} home={home} />
                     </div>
                 )}
             </div>
+            {deleting && (
+                <ConfirmDialog
+                    title={`Delete ${light.name}?`}
+                    body="It comes back the next time it connects."
+                    action="Delete"
+                    onConfirm={async () => { await home.call("/api/device/deleteDevice", { id: light.id }); }}
+                    onClose={() => setDeleting(false)}
+                />
+            )}
         </article>
     );
 }

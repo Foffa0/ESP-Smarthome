@@ -1,11 +1,17 @@
 import clsx from "clsx";
 import type { Light, PlugInfo } from "@db/data";
 import type { HomeControls } from "@lib/useHome";
+import Button from "@components/Button";
 import LightTile from "@components/LightTile";
 import PlugSwitch from "@components/PlugSwitch";
 
 // A plug that powers several lights, or none
-export default function PlugGroup({ plug, lights, home }: { plug: PlugInfo; lights: Light[]; home: HomeControls }) {
+export default function PlugGroup({ plug, lights, home, onEditPlug }: {
+    plug: PlugInfo;
+    lights: Light[];
+    home: HomeControls;
+    onEditPlug?(plug: PlugInfo): void; // only given while editing
+}) {
     return (
         <section
             aria-label={plug.name}
@@ -21,11 +27,13 @@ export default function PlugGroup({ plug, lights, home }: { plug: PlugInfo; ligh
                     {!plug.online && <p className="text-muted">Plug unreachable</p>}
                     {plug.online && lights.length === 0 && <p className="text-muted">No lights yet</p>}
                 </div>
-                <PlugSwitch plug={plug} label={`Power of ${plug.name}`} home={home} />
+                {onEditPlug
+                    ? <Button className="shrink-0" onClick={() => onEditPlug(plug)}>Edit plug</Button>
+                    : <PlugSwitch plug={plug} label={`Power of ${plug.name}`} home={home} />}
             </div>
             {lights.length > 0 && (
                 <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
-                    {lights.map((light) => <LightTile key={light.id} light={light} home={home} framed />)}
+                    {lights.map((light) => <LightTile key={light.id} light={light} home={home} framed onEditPlug={onEditPlug} />)}
                 </div>
             )}
         </section>
