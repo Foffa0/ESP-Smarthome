@@ -1,9 +1,14 @@
-import { promises as fs } from 'fs';
-//#region TS
 export enum Mode {
     Color,
     Gradient,
     Effect
+}
+
+// What a light shows: brightness is 0 to 255, parameter depends on the mode
+export interface Look {
+    mode: Mode,
+    parameter: string,
+    brightness: number,
 }
 
 export interface IDevice {
