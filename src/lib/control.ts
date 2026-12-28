@@ -1,8 +1,9 @@
 import { Mode, type Look } from "@db/data";
 import prisma from "@lib/db";
+import { sceneTargets } from "@lib/home";
 import { normalizeParameter } from "@lib/look";
 import { BrokerDownError, isConnected, publish } from "@lib/mqtt";
-import { lookMessage, plugMessage } from "@lib/outbound";
+import { lookMessage, plugMessage, sceneMessage } from "@lib/outbound";
 import { HttpError, ValidationError } from "@lib/validation";
 
 const CONFIRM_MS = 3000;
@@ -47,4 +48,31 @@ export const changeLook = async (id: number, { mode, parameter, brightness }: Lo
     });
     const hasNoPower = device.plug !== null && device.plug.online && device.plug.on === false;
     if (!hasNoPower) publish(lookMessage(updated));
+};
+
+// Applies as much of a scene as possible and returns the names of the plugs that didn't follow
+export const activateScene = async (id: number): Promise<{ failedPlugs: string[] }> => {
+    const scene = await prisma.scene.findUnique({
+        where: { id },
+        include: { devices: { include: { device: true } }, plugs: true },
+    });
+    if (scene === null) throw new HttpError(404, "Scene not found");
+    if (!isConnected()) throw new BrokerDownError();
+
+    // Saved before anything is switched, so that lights which get power now start with their new look
+    await prisma.$transaction(scene.devices.map(({ deviceId, mode, parameter, brightness }) =>
+        prisma.device.update({
+            where: { id: deviceId },
+            data: { mode, parameter: normalizeParameter(mode, parameter), brightness },
+        })));
+
+    const targets = sceneTargets(scene.plugs, scene.devices.map(({ device }) => device));
+    for (const { device, ...look } of scene.devices) {
+        const losesPower = device.plugId !== null && targets.get(device.plugId) === false;
+        if (!losesPower) publish(sceneMessage(device.id, look, scene.fadeTime, scene.dimmerFadeTime));
+    }
+
+    const plugs = await prisma.plug.findMany({ where: { id: { in: [...targets.keys()] } }, orderBy: { name: "asc" } });
+    const followed = await Promise.all(plugs.map((plug) => plug.online && switchPlug(plug, targets.get(plug.id)!)));
+    return { failedPlugs: plugs.filter((_, i) => !followed[i]).map(({ name }) => name) };
 };
