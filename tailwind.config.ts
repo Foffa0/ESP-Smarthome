@@ -11,6 +11,7 @@ const config: Config = {
         ink: "var(--ink)",
         muted: "var(--muted)",
         line: "var(--line)",
+        wall: "var(--wall)",
         danger: "var(--danger)",
       },
     },

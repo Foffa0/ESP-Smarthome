@@ -1,15 +1,18 @@
 "use client"
 import clsx from "clsx";
+import { summary } from "@lib/home";
 import { useHome } from "@lib/useHome";
 import Lights from "@components/Lights";
-import Overview from "@components/Overview";
 import ScenesBar from "@components/ScenesBar";
 
 export default function Home() {
     const home = useHome();
     return (
         <div className={clsx("transition-opacity", home.state && !home.usable && "opacity-60")}>
-            <Overview state={home.state} />
+            {/* Only for screen readers, which need a heading for the page */}
+            <h1 className="sr-only">
+                {home.state ? summary(home.state.lights) : "Your lights"}
+            </h1>
             <ScenesBar home={home} />
             <Lights home={home} />
         </div>

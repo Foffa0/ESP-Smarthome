@@ -16,7 +16,7 @@ export default function Dialog({ title, onClose, children }: { title: string; on
             aria-labelledby={titleId}
             className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-3xl bg-panel p-6 text-ink"
         >
-            <h2 id={titleId} className="mb-4 break-words text-2xl font-medium">{title}</h2>
+            <h2 id={titleId} className="mb-4 break-words text-2xl font-semibold">{title}</h2>
             {children}
         </dialog>
     );

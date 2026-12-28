@@ -2,7 +2,7 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { MATRIX, Mode, type HomeState, type Light, type Look } from "@db/data";
+import { Mode, type HomeState, type Light, type Look } from "@db/data";
 import { percent } from "@lib/home";
 import { formatColor, lookBackground, normalizeParameter, parseColor } from "@lib/look";
 import { useHome, type HomeControls } from "@lib/useHome";
@@ -17,6 +17,7 @@ import ModeTabs from "@components/ModeTabs";
 import PlugSwitch from "@components/PlugSwitch";
 import Slider from "@components/Slider";
 
+const MATRIX = 2;
 const list = new Intl.ListFormat("en");
 
 export default function LightPage({ id }: { id: number }) {
@@ -58,13 +59,13 @@ function Controls({ light, state, home }: { light: Light; state: HomeState; home
     return (
         <div className={clsx("grid gap-8 transition-opacity min-[900px]:grid-cols-2", disabled && "opacity-60")}>
             <div className="min-w-0 self-start min-[900px]:sticky min-[900px]:top-6">
-                <Link href="/" className="mb-2 inline-flex min-h-11 items-center gap-2 font-medium">
+                <Link href="/" className="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold">
                     <span aria-hidden>←</span> All lights
                 </Link>
                 <LightPreview type={light.type} look={shown} lit={light.state === "on"} size="large" />
                 <div className="mt-5 flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <h1 className="break-words text-4xl font-medium leading-tight tracking-tight">{light.name}</h1>
+                        <h1 className="break-words text-4xl font-semibold leading-tight tracking-tight">{light.name}</h1>
                         <p className="mt-1 text-lg tabular-nums text-muted">{lightText(shown)}</p>
                     </div>
                     {plug && <PlugSwitch plug={plug} label={`Power of ${light.name}`} home={home} />}
@@ -73,8 +74,8 @@ function Controls({ light, state, home }: { light: Light; state: HomeState; home
                 {light.state !== "on" && <p className="mt-2 text-muted">Changes apply when it next connects</p>}
             </div>
 
-            <div className="min-w-0 card rounded-3xl p-4 sm:p-6">
-                <div className="flex justify-between font-medium">
+            <div className="min-w-0 rounded-3xl bg-panel p-4 sm:p-6">
+                <div className="flex justify-between font-semibold">
                     <h2>Brightness</h2>
                     <p className="tabular-nums">{percent(shown.brightness)}</p>
                 </div>

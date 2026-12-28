@@ -3,7 +3,7 @@ import type { InputHTMLAttributes } from "react";
 export default function TextField({ label, ...props }: { label: string } & InputHTMLAttributes<HTMLInputElement>) {
     return (
         <label className="block">
-            <span className="mb-1 block font-medium">{label}</span>
+            <span className="mb-1 block font-semibold">{label}</span>
             <input
                 type="text"
                 {...props}

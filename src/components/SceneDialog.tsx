@@ -10,7 +10,7 @@ import TextField from "@components/TextField";
 function FadeSlider(props: { label: string; value: number; max: number; onCommit(value: number): void }) {
     return (
         <div>
-            <p className="font-medium">{props.label}</p>
+            <p className="font-semibold">{props.label}</p>
             <Slider min={1} {...props} />
             <p className="flex justify-between text-sm text-muted"><span>Instant</span><span>Slow</span></p>
         </div>

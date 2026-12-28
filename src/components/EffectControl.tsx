@@ -11,7 +11,7 @@ export default function EffectControl({ effects, parameter, onCommit, disabled =
     const { index: chosen, speed } = parseEffect(parameter);
     return (
         <div>
-            <p className="font-medium">Speed</p>
+            <p className="font-semibold">Speed</p>
             <Slider
                 label="Speed"
                 min={1}
@@ -29,7 +29,7 @@ export default function EffectControl({ effects, parameter, onCommit, disabled =
                         disabled={disabled}
                         onClick={() => onCommit(formatEffect(index, speed))}
                         className={clsx(
-                            "min-h-14 min-w-0 break-words rounded-2xl px-3 py-2 font-medium transition-colors disabled:opacity-40",
+                            "min-h-14 min-w-0 break-words rounded-2xl px-3 py-2 font-semibold transition-colors disabled:opacity-40",
                             index === chosen ? "bg-ink text-bg" : "bg-bg hover:bg-line",
                         )}
                     >

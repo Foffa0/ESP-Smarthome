@@ -93,14 +93,14 @@ export default function ColorControl({ color, onCommit, onDrag, disabled = false
                             className="grid size-11 place-items-center rounded-full"
                         >
                             <span
-                                className={clsx("size-9 rounded-full", chosen && "ring-2 ring-ink ring-offset-2 ring-offset-panel")}
+                                className={clsx("size-9 rounded-full border border-muted", chosen && "ring-2 ring-ink ring-offset-2 ring-offset-panel")}
                                 style={{ background: cssColor(swatch) }}
                             />
                         </button>
                     );
                 })}
             </div>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
                 Exact color
                 <input
                     ref={picker}

@@ -2,20 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
-/* The page is a painted wall at night. Only the lights have a color. */
+/* Everything here is neutral on purpose: the lights are the only thing with a color. */
 :root {
   color-scheme: dark;
-  --bg: #10272f;
-  --panel: #193640;
-  --ink: #eaf1ef;
-  --muted: #b0c5ca;
-  --line: #315662;
-  --danger: #ff9d90;
-  /* A slim bar with round ends */
-  --handle:
-    radial-gradient(circle, var(--ink) 2.6px, transparent 3.2px) top / 6px 6px no-repeat,
-    radial-gradient(circle, var(--ink) 2.6px, transparent 3.2px) bottom / 6px 6px no-repeat,
-    linear-gradient(var(--ink), var(--ink)) center / 6px calc(100% - 6px) no-repeat;
+  --bg: #131514;
+  --panel: #1e2120;
+  --ink: #eef0ee;
+  --muted: #9ba39f;
+  --line: #333836;
+  --danger: #ff8a80;
+  --wall: #101211;
 }
 
 body {
@@ -25,225 +21,110 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.card {
+/* A light on a dark wall. --paint is what it shows, --level how bright it is (0 to 1). */
+.wall {
   position: relative;
-  background: linear-gradient(#214550, #1a3742);
-  box-shadow: inset 0 1px #ffffff14;
+  overflow: hidden;
+  background: linear-gradient(#1b1e1d, var(--wall));
 }
 
-/* A light's color falling onto its card. Like in the rest of this file, --paint is what the light
-   shows and --level how bright it is (0 to 1). */
-.spill {
+.wall .glow {
   position: absolute;
   inset: 0;
   background: var(--paint);
-  opacity: calc(var(--level) * 0.22);
-  mask-image: linear-gradient(#000 40%, transparent);
-  transition: opacity 0.5s;
-}
-
-/* A light in a dark room */
-.room {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(#0c1d24, #14313b 80%, #10262e 80%, #0c1d24);
-}
-
-.room .glow {
-  position: absolute;
-  inset: 0 0 20%;
-  background: var(--paint);
   opacity: var(--level);
   transition: opacity 0.5s;
-  mask-image: radial-gradient(circle at 50% 58%, #000 8%, rgb(0 0 0 / 0.4) 38%, transparent 76%);
+  mask-image: radial-gradient(circle at 50% 52%, #000 5%, rgb(0 0 0 / 0.35) 35%, transparent 72%);
 }
 
-/* The light's reflection in the floor */
-.room .floor {
+.wall .fixture {
   position: absolute;
-  inset: 80% 0 0;
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
-}
-
-.room .floor > div {
-  height: 100%;
-  background: var(--paint);
-  opacity: calc(var(--level) * 0.38);
-  transition: opacity 0.5s;
-  mask-image: linear-gradient(#000, transparent);
-}
-
-.room .fixture {
-  position: absolute;
-  --unlit: #35525c;
   background: linear-gradient(var(--unlit), var(--unlit)), var(--paint);
+  --unlit: #3a403e;
 }
 
-.room[data-lit] .fixture {
-  --unlit: rgb(255 255 255 / 0.25);
+.wall[data-lit] .fixture {
+  --unlit: transparent;
 }
 
 /* An LED strip mounted near the top, shining down the wall */
-.room[data-kind="strip"] .glow {
+.wall[data-kind="strip"] .glow {
   mask-image:
-    linear-gradient(to bottom, transparent 6%, #000 24%, rgb(0 0 0 / 0.4) 60%, rgb(0 0 0 / 0.12) 100%),
+    linear-gradient(to bottom, transparent 6%, #000 24%, rgb(0 0 0 / 0.4) 55%, transparent 100%),
     linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
   mask-composite: intersect;
 }
 
-.room[data-kind="strip"] .fixture {
-  inset: 18% 9% auto;
-  height: max(6px, 3%);
+.wall[data-kind="strip"] .fixture {
+  inset: 22% 9% auto;
+  height: max(5px, 3%);
   border-radius: 99px;
 }
 
 /* A bulb hanging from the ceiling */
-.room[data-kind="bulb"] .fixture {
-  top: 32%;
+.wall[data-kind="bulb"] .fixture {
+  top: 38%;
   left: 50%;
-  height: 30%;
+  height: 34%;
   aspect-ratio: 1;
   border-radius: 50%;
   translate: -50% 0;
 }
 
-.room[data-kind="bulb"] .cord {
+.wall[data-kind="bulb"] .cord {
   position: absolute;
   top: 0;
   left: 50%;
   width: 12%;
   max-width: 28px;
-  height: 34%;
+  height: 40%;
   translate: -50% 0;
   background:
-    linear-gradient(#4b6a75, #4b6a75) bottom / 100% 26% no-repeat,
-    linear-gradient(#4b6a75, #4b6a75) top / 2px 80% no-repeat;
+    linear-gradient(#59605d, #59605d) bottom / 100% 26% no-repeat,
+    linear-gradient(#59605d, #59605d) top / 2px 80% no-repeat;
 }
 
-/* A panel of LEDs in its frame */
-.room[data-kind="matrix"] .fixture,
-.room[data-kind="matrix"] .halo {
-  position: absolute;
-  top: 42%;
+/* A panel of LEDs */
+.wall[data-kind="matrix"] .fixture {
+  top: 50%;
   left: 50%;
-  height: 58%;
+  height: 68%;
   aspect-ratio: 1;
   translate: -50% -50%;
+  mask: radial-gradient(circle, #000 40%, transparent 46%) 0 0 / 12.5% 12.5%;
 }
 
-.room[data-kind="matrix"] .fixture {
-  mask: radial-gradient(circle, #000 42%, transparent 50%) 0 0 / 12.5% 12.5%;
-}
-
-.room[data-kind="matrix"] .halo {
-  padding: 5px;
-  box-sizing: content-box;
-  border-radius: 10px;
-  background: #0a181e;
-}
-
-/* One of several lights side by side: a lamp at the top, and what it shines onto the wall */
-.overview {
-  background: linear-gradient(#0c1d24, #17343e);
-}
-
-.beam {
-  position: relative;
-  flex: 1;
-}
-
-.beam .shine {
-  position: absolute;
-  inset: 34px -12% 0;
-  opacity: calc(var(--level) * 0.9);
-  filter: blur(24px);
-  transition: opacity 0.5s;
-}
-
-/* Fades out inside of the blur, which would otherwise be cut off at the edges */
-.beam .shine > * {
-  display: block;
-  height: 100%;
-  background: var(--paint);
-  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.35) 50%, transparent 92%);
-}
-
-.beam .lamp {
-  position: absolute;
-  inset: 28px 0 auto;
-  height: 10px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #35525c;
-}
-
-.beam .lamp > * {
-  display: block;
-  height: 100%;
-  background: linear-gradient(#fff4, #fff4), var(--paint);
-  opacity: min(1, var(--level) * 9);
-  transition: opacity 0.5s;
-}
-
-.beam.small .shine {
-  inset: 3px 0 0;
-  filter: blur(8px);
-}
-
-.beam.small .lamp {
-  inset: 0 0 auto;
-  height: 5px;
-}
-
-/* The track of a slider. --paint fills it, and --rest is how much of it stays empty. */
-.tube {
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 12px;
-  translate: 0 -50%;
-  overflow: hidden;
-  border-radius: 99px;
-  background: #0f262e;
-}
-
-.tube > div {
-  height: 100%;
-  background: var(--paint);
-  clip-path: inset(0 var(--rest) 0 0);
-}
-
-/* A native range input on top of a tube that is drawn separately */
+/* A native range input on top of a track that is drawn separately */
 .slider {
   appearance: none;
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
   margin: 0;
-  border-radius: 12px;
   background: transparent;
   cursor: pointer;
 }
 
-/* 24px wide to be easy to grab, but only a slim bar of it is visible */
 .slider::-webkit-slider-thumb {
   appearance: none;
   width: 24px;
-  height: 28px;
-  background: var(--handle);
+  height: 24px;
+  border: 1px solid #0003;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0005;
 }
 
 .slider::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 24px;
-  height: 28px;
-  border: 0;
-  border-radius: 0;
-  background: var(--handle);
+  width: 22px;
+  height: 22px;
+  border: 1px solid #0003;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0005;
 }
 
 .slider:disabled {
@@ -251,7 +132,7 @@ body {
 }
 
 dialog::backdrop {
-  background: #07151acc;
+  background: #000a;
 }
 
 @media (prefers-reduced-motion: reduce) {

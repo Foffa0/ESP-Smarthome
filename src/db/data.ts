@@ -1,6 +1,3 @@
-// The type of an LED matrix, whose firmware ignores gradients
-export const MATRIX = 2;
-
 export enum Mode {
     Color,
     Gradient,

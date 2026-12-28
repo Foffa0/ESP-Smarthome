@@ -5,31 +5,28 @@ import { lookBackground } from "@lib/look";
 
 const kinds: Record<number, string> = { 0: "strip", 1: "bulb" };
 
-// What the styles need to know about a light: what it shows, and how bright it is (0 to 1)
-export const lightStyle = (look: Look, lit: boolean) => ({
-    "--paint": lookBackground(look),
-    "--level": lit && look.brightness > 0 ? 0.3 + (0.7 * look.brightness) / 255 : 0,
-}) as CSSProperties;
-
-// Draws a light as it currently looks in a room
+// Draws a light as it currently looks on a wall
 export default function LightPreview({ type, look, lit, size }: {
     type: number;
     look: Look;
     lit: boolean;
-    size: "card" | "large";
+    size: "tile" | "large";
 }) {
+    const shines = lit && look.brightness > 0;
+    const style = {
+        "--paint": lookBackground(look),
+        "--level": shines ? 0.25 + (0.75 * look.brightness) / 255 : 0,
+    } as CSSProperties;
     return (
         <div
             aria-hidden
-            className={clsx("room", size === "card" ? "h-32 sm:h-40" : "h-60 rounded-3xl sm:h-80 lg:h-[26rem]")}
+            className={clsx("wall", size === "tile" ? "h-28 sm:h-32" : "h-56 rounded-3xl sm:h-72 lg:h-96")}
             data-kind={kinds[type] ?? "matrix"}
-            data-lit={(lit && look.brightness > 0) || undefined}
-            style={lightStyle(look, lit)}
+            data-lit={shines || undefined}
+            style={style}
         >
             <div className="glow" />
-            <div className="floor"><div /></div>
             {type === 1 && <div className="cord" />}
-            <div className="halo" />
             <div className="fixture" />
         </div>
     );

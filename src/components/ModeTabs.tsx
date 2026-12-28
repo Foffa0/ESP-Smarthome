@@ -32,7 +32,7 @@ export default function ModeTabs({ modes, active, onChange, disabled }: {
                     disabled={disabled}
                     onClick={() => { if (mode !== active) onChange(mode); }}
                     className={clsx(
-                        "min-h-11 min-w-0 flex-1 rounded-full px-3 font-medium transition-colors disabled:opacity-50",
+                        "min-h-11 min-w-0 flex-1 rounded-full px-3 font-semibold transition-colors disabled:opacity-50",
                         mode === active ? "bg-ink text-bg" : "text-ink hover:bg-line",
                     )}
                 >

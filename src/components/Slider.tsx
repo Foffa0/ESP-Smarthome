@@ -1,6 +1,6 @@
 "use client"
 import clsx from "clsx";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { useRelease } from "@components/useRelease";
 
 const THUMB = 24;
@@ -25,14 +25,14 @@ export default function Slider({ label, value, min, max, onCommit, onDrag, disab
 
     const shown = dragged ?? value;
     const share = (shown - min) / (max - min);
-    const style = {
-        "--paint": fill,
-        // The lit part ends in the middle of the handle
-        "--rest": `calc(${(1 - share) * 100}% - ${(1 - share) * THUMB - THUMB / 2}px)`,
-    } as CSSProperties;
     return (
-        <div className={clsx("relative h-11", disabled && "opacity-40")} style={style}>
-            <div aria-hidden className="tube"><div /></div>
+        <div className={clsx("relative h-11", disabled && "opacity-40")}>
+            <div className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 overflow-hidden rounded-full bg-line">
+                <div
+                    className="h-full"
+                    style={{ background: fill, clipPath: `inset(0 calc(${(1 - share) * 100}% - ${(1 - share) * THUMB - THUMB / 2}px) 0 0)` }}
+                />
+            </div>
             <input
                 ref={input}
                 type="range"
