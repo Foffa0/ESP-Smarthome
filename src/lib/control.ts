@@ -1,4 +1,4 @@
-import { Mode, type Look } from "@db/data";
+import { MATRIX, Mode, type Look } from "@db/data";
 import prisma from "@lib/db";
 import { sceneTargets } from "@lib/home";
 import { normalizeParameter } from "@lib/look";
@@ -29,9 +29,6 @@ export const switchPlug = async (plug: { id: number; mqttPrefix: string }, on: b
     }
     return false;
 };
-
-// The type of a LED matrix, whose firmware ignores gradients
-const MATRIX = 2;
 
 // Saves a light's look and sends it. A light without power gets it when it next connects.
 export const changeLook = async (id: number, { mode, parameter, brightness }: Look): Promise<void> => {

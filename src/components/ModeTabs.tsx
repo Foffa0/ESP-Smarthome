@@ -19,7 +19,7 @@ export default function ModeTabs({ modes, active, onChange, disabled }: {
         onChange(modes[next]);
     };
     return (
-        <div role="tablist" aria-label="Mode" onKeyDown={onKeyDown} className="flex gap-1 rounded-full bg-bg p-1">
+        <div role="tablist" aria-label="Mode" onKeyDown={onKeyDown} className="flex gap-6 border-b-2 border-line">
             {modes.map((mode) => (
                 <button
                     key={mode}
@@ -32,8 +32,8 @@ export default function ModeTabs({ modes, active, onChange, disabled }: {
                     disabled={disabled}
                     onClick={() => { if (mode !== active) onChange(mode); }}
                     className={clsx(
-                        "min-h-11 min-w-0 flex-1 rounded-full px-3 font-semibold transition-colors disabled:opacity-50",
-                        mode === active ? "bg-ink text-bg" : "text-ink hover:bg-line",
+                        "-mb-0.5 min-h-12 border-b-2 text-lg font-medium transition-colors disabled:opacity-50",
+                        mode === active ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink",
                     )}
                 >
                     {names[mode]}

@@ -3,7 +3,8 @@ import type { ButtonHTMLAttributes } from "react";
 
 const styles = {
     primary: "bg-ink text-bg",
-    quiet: "border border-line bg-panel text-ink hover:border-muted",
+    quiet: "border border-line hover:border-muted",
+    plain: "text-muted hover:text-ink",
     danger: "bg-danger text-bg",
 };
 
@@ -18,8 +19,8 @@ export default function Button({ kind = "quiet", busy = false, className, ...pro
             disabled={props.disabled || busy}
             aria-busy={busy || undefined}
             className={clsx(
-                "min-h-11 rounded-full px-5 font-semibold transition-colors disabled:opacity-50",
-                styles[kind], busy && "animate-pulse", className,
+                "min-h-11 rounded-full font-medium transition-colors disabled:opacity-50",
+                kind === "plain" ? "px-3 last:-mr-3" : "px-5", styles[kind], busy && "animate-pulse", className,
             )}
         />
     );

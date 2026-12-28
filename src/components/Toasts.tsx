@@ -37,7 +37,7 @@ export default function Toasts() {
             ref={box}
             popover="manual"
             role="alert"
-            className="inset-x-4 bottom-6 top-auto mx-auto my-0 w-fit max-w-md rounded-2xl bg-ink px-5 py-3 text-center font-medium text-bg shadow-lg"
+            className="inset-x-4 bottom-6 top-auto mx-auto my-0 w-fit max-w-[min(28rem,calc(100vw-2rem))] break-words rounded-2xl bg-ink px-5 py-3 text-center font-medium text-bg"
         >
             {message}
         </div>

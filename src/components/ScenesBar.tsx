@@ -10,14 +10,15 @@ import { showToast } from "@components/Toasts";
 
 const list = new Intl.ListFormat("en");
 
-function Swatches({ scene }: { scene: SceneInfo }) {
+// The scene's lights, as short tubes
+function Tubes({ scene }: { scene: SceneInfo }) {
     return (
-        <span aria-hidden className="flex shrink-0 -space-x-1.5">
+        <span aria-hidden className="mt-3 flex h-2 gap-1">
             {scene.looks.slice(0, 5).map((look, i) => (
                 <span
                     key={i}
-                    className="size-6 rounded-full border-2 border-panel"
-                    style={{ background: look.brightness > 0 ? lookBackground(look) : "var(--wall)" }}
+                    className="flex-1 rounded-full"
+                    style={{ background: look.brightness > 0 ? lookBackground(look) : "var(--line)" }}
                 />
             ))}
         </span>
@@ -42,17 +43,17 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
 
     return (
         <section aria-labelledby="scenes" className="mt-8">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-                <h2 id="scenes" className="mr-auto text-2xl font-semibold">Scenes</h2>
-                {home.state && home.state.lights.length > 0 && <Button onClick={() => setSaving(true)}>Save scene</Button>}
+            <div className="mb-2 flex min-h-11 flex-wrap items-center">
+                <h2 id="scenes" className="mr-auto text-2xl font-medium">Scenes</h2>
+                {home.state && home.state.lights.length > 0 && <Button kind="plain" onClick={() => setSaving(true)}>Save scene</Button>}
                 {scenes.length > 0 && (
-                    <Button aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</Button>
+                    <Button kind="plain" aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</Button>
                 )}
             </div>
             {home.state && scenes.length === 0 && (
                 <p className="text-muted">Set your lights the way you like them, then save them as a scene.</p>
             )}
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-1">
                 {scenes.map((scene) => (
                     <button
                         key={scene.id}
@@ -61,11 +62,13 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
                         aria-busy={activating === scene.id || undefined}
                         disabled={!editing && (!home.usable || activating !== null)}
                         onClick={() => (editing ? setDeleting(scene) : activate(scene))}
-                        className={`flex min-h-14 min-w-0 max-w-full items-center gap-3 rounded-2xl bg-panel px-5 text-lg font-semibold transition-colors hover:bg-line disabled:opacity-60 ${activating === scene.id ? "animate-pulse" : ""}`}
+                        className={`min-w-0 rounded-2xl bg-panel px-4 py-3.5 text-left text-lg font-medium transition-colors hover:bg-line disabled:opacity-60 ${activating === scene.id ? "animate-pulse" : ""}`}
                     >
-                        <Swatches scene={scene} />
-                        <span className="truncate">{scene.name}</span>
-                        {editing && <span className="text-base text-danger">Delete</span>}
+                        <span className="flex items-baseline justify-between gap-3">
+                            <span className="truncate">{scene.name}</span>
+                            {editing && <span className="text-base text-danger">Delete</span>}
+                        </span>
+                        <Tubes scene={scene} />
                     </button>
                 ))}
             </div>

@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { M_PLUS_Rounded_1c } from "next/font/google";
 import type { ReactNode } from "react";
 import "@styles/globals.css";
 import ConnectionBanner from "@components/ConnectionBanner";
 import Header from "@components/Header";
 import Toasts from "@components/Toasts";
 
-const font = Hanken_Grotesk({ subsets: ["latin"] });
+const font = M_PLUS_Rounded_1c({ subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   title: "Smarthome",
@@ -14,10 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e6e8e6" },
-    { media: "(prefers-color-scheme: dark)", color: "#131514" },
-  ],
+  themeColor: "#10272f",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
@@ -26,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className={font.className}>
         <Header />
         <ConnectionBanner />
-        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6">{children}</main>
         <Toasts />
       </body>
     </html>

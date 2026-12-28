@@ -75,8 +75,8 @@ export default function PlugDialog({ plug, lights, plugs, home, onClose }: {
                     spellCheck={false}
                 />
                 {lights.length > 0 && (
-                    <fieldset>
-                        <legend className="mb-1 font-semibold">Lights it powers</legend>
+                    <fieldset className="min-w-0">
+                        <legend className="mb-1 font-medium">Lights it powers</legend>
                         {lights.map((light) => {
                             const other = plugs.find((p) => p.id === light.plugId && p.id !== plug?.id);
                             return (

@@ -1,11 +1,18 @@
 "use client"
 import clsx from "clsx";
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { useRelease } from "@components/useRelease";
 
 const THUMB = 24;
 
-export default function Slider({ label, value, min, max, onCommit, onDrag, disabled, fill = "var(--ink)" }: {
+// Makes a slider look like the light whose brightness it controls
+export interface Lamp {
+    lit: boolean;
+    dots?: boolean; // a panel of LEDs instead of a strip
+    large?: boolean;
+}
+
+export default function Slider({ label, value, min, max, onCommit, onDrag, disabled, fill = "var(--ink)", lamp }: {
     label: string;
     value: number;
     min: number;
@@ -14,6 +21,7 @@ export default function Slider({ label, value, min, max, onCommit, onDrag, disab
     onDrag?(value: number): void;
     disabled?: boolean;
     fill?: string;
+    lamp?: Lamp;
 }) {
     // The position while dragging. Meanwhile, changes of value from outside don't matter.
     const [dragged, setDragged] = useState<number | null>(null);
@@ -25,13 +33,18 @@ export default function Slider({ label, value, min, max, onCommit, onDrag, disab
 
     const shown = dragged ?? value;
     const share = (shown - min) / (max - min);
+    const shines = lamp?.lit && shown > min;
+    const style = {
+        "--paint": fill,
+        "--level": 0.35 + 0.65 * share,
+        // The lit part ends in the middle of the handle
+        "--rest": `calc(${(1 - share) * 100}% - ${(1 - share) * THUMB - THUMB / 2}px)`,
+    } as CSSProperties;
     return (
-        <div className={clsx("relative h-11", disabled && "opacity-40")}>
-            <div className="absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 overflow-hidden rounded-full bg-line">
-                <div
-                    className="h-full"
-                    style={{ background: fill, clipPath: `inset(0 calc(${(1 - share) * 100}% - ${(1 - share) * THUMB - THUMB / 2}px) 0 0)` }}
-                />
+        <div className={clsx("relative", lamp?.large ? "large h-16" : "h-11", disabled && "opacity-40")} style={style}>
+            {shines && <div aria-hidden className="glow"><div /></div>}
+            <div aria-hidden className="tube" data-dots={lamp?.dots || undefined} data-dim={(lamp && !shines) || undefined}>
+                <div />
             </div>
             <input
                 ref={input}

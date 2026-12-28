@@ -2,27 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Everything here is neutral on purpose: the lights are the only thing with a color. */
+/* The page is a painted wall at night. Only the lights on it have a color. */
 :root {
-  color-scheme: light dark;
-  --bg: #e6e8e6;
-  --panel: #f7f8f7;
-  --ink: #171a19;
-  --muted: #59605d;
-  --line: #cdd2cf;
-  --danger: #b3261e;
-  --wall: #101211;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131514;
-    --panel: #1e2120;
-    --ink: #eef0ee;
-    --muted: #9ba39f;
-    --line: #333836;
-    --danger: #ff8a80;
-  }
+  color-scheme: dark;
+  --bg: #10272f;
+  --panel: #193640;
+  --ink: #eaf1ef;
+  --muted: #9bb3ba;
+  --line: #2d4d58;
+  --danger: #ff9d90;
+  /* A slim bar with round ends */
+  --handle:
+    radial-gradient(circle, var(--ink) 2.6px, transparent 3.2px) top / 6px 6px no-repeat,
+    radial-gradient(circle, var(--ink) 2.6px, transparent 3.2px) bottom / 6px 6px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) center / 6px calc(100% - 6px) no-repeat;
 }
 
 body {
@@ -32,110 +25,139 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
-/* A light on a dark wall. --paint is what it shows, --level how bright it is (0 to 1). */
-.wall {
-  position: relative;
+/* A light, drawn as a tube that is lit up to its brightness. --paint is what it shows, --level how
+   bright it is (0 to 1), and --rest how much of the tube stays dark. */
+.tube {
+  --size: 14px;
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--size);
+  translate: 0 -50%;
   overflow: hidden;
-  background: linear-gradient(#1b1e1d, var(--wall));
+  border-radius: 99px;
+  background: var(--line);
 }
 
-.wall .glow {
-  position: absolute;
-  inset: 0;
+.tube > div,
+.glow > div {
+  height: 100%;
   background: var(--paint);
-  opacity: var(--level);
-  transition: opacity 0.5s;
-  mask-image: radial-gradient(circle at 50% 52%, #000 5%, rgb(0 0 0 / 0.35) 35%, transparent 72%);
+  clip-path: inset(0 var(--rest) 0 0);
 }
 
-.wall .fixture {
-  position: absolute;
-  background: linear-gradient(var(--unlit), var(--unlit)), var(--paint);
-  --unlit: #3a403e;
-}
-
-.wall[data-lit] .fixture {
-  --unlit: transparent;
-}
-
-/* An LED strip mounted near the top, shining down the wall */
-.wall[data-kind="strip"] .glow {
-  mask-image:
-    linear-gradient(to bottom, transparent 6%, #000 24%, rgb(0 0 0 / 0.4) 55%, transparent 100%),
-    linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-  mask-composite: intersect;
-}
-
-.wall[data-kind="strip"] .fixture {
-  inset: 22% 9% auto;
-  height: max(5px, 3%);
+.tube > div {
   border-radius: 99px;
 }
 
-/* A bulb hanging from the ceiling */
-.wall[data-kind="bulb"] .fixture {
-  top: 38%;
-  left: 50%;
-  height: 34%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% 0;
+/* Connected, but not shining: without power, or still starting */
+.tube[data-dim] > div {
+  opacity: 0.35;
 }
 
-.wall[data-kind="bulb"] .cord {
+/* What the light throws onto the wall below it */
+.glow {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 12%;
-  max-width: 28px;
-  height: 40%;
-  translate: -50% 0;
-  background:
-    linear-gradient(#59605d, #59605d) bottom / 100% 26% no-repeat,
-    linear-gradient(#59605d, #59605d) top / 2px 80% no-repeat;
+  inset: 50% 0 auto;
+  height: 26px;
+  filter: blur(18px);
+  opacity: calc(var(--level) * 0.75);
+  pointer-events: none;
+  animation: light-up 0.8s ease-out;
 }
 
 /* A panel of LEDs */
-.wall[data-kind="matrix"] .fixture {
-  top: 50%;
-  left: 50%;
-  height: 68%;
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  mask: radial-gradient(circle, #000 40%, transparent 46%) 0 0 / 12.5% 12.5%;
+.tube[data-dots] {
+  --size: 30px;
+  border-radius: 0;
+  mask: radial-gradient(circle, #000 36%, transparent 44%) 0 0 / 10px 10px;
 }
 
-/* A native range input on top of a track that is drawn separately */
+.tube[data-dots] > div {
+  border-radius: 0;
+}
+
+.large .tube {
+  --size: 28px;
+}
+
+.large .tube[data-dots] {
+  --size: 60px;
+  mask-size: 15px 15px;
+}
+
+.large .glow {
+  height: 70px;
+  filter: blur(40px);
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The cable from a plug to each of its lights. It ends at the middle of the light's tube. */
+.cable > * {
+  position: relative;
+}
+
+.cable > ::before {
+  content: "";
+  position: absolute;
+  top: -3.5rem;
+  bottom: 21px;
+  left: -1.5rem;
+  width: 1.1rem;
+  border: solid var(--line);
+  border-width: 0 0 2px 2px;
+  border-bottom-left-radius: 12px;
+  pointer-events: none;
+  transition: border-color 0.3s;
+}
+
+.cable > :first-child::before {
+  top: -0.5rem;
+}
+
+.cable[data-live] > ::before {
+  border-color: var(--muted);
+}
+
+/* A native range input on top of a tube that is drawn separately */
 .slider {
   appearance: none;
   position: absolute;
   inset: 0;
   width: 100%;
+  height: 100%;
   margin: 0;
+  border-radius: 12px;
   background: transparent;
   cursor: pointer;
 }
 
+/* 24px wide to be easy to grab, but only a slim bar of it is visible */
 .slider::-webkit-slider-thumb {
   appearance: none;
   width: 24px;
-  height: 24px;
-  border: 1px solid #0003;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px #0005;
+  height: var(--thumb, 32px);
+  background: var(--handle);
 }
 
 .slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border: 1px solid #0003;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 4px #0005;
+  box-sizing: border-box;
+  width: 24px;
+  height: var(--thumb, 32px);
+  border: 0;
+  border-radius: 0;
+  background: var(--handle);
+}
+
+.large .slider {
+  --thumb: 56px;
 }
 
 .slider:disabled {
@@ -143,7 +165,7 @@ body {
 }
 
 dialog::backdrop {
-  background: #000a;
+  background: #07151acc;
 }
 
 @media (prefers-reduced-motion: reduce) {
