@@ -7,6 +7,9 @@ import { getMqtt } from "@lib/mqtt";
 import { brokerDown, connectSite, db, post, resetDb, seedLight, seedPlug, until } from "../helpers";
 import { FakeShelly } from "../sim/shelly";
 
+// A new prefix for every test, so that a late report from one can't reach the next
+let prefix = "";
+let count = 0;
 let shelly: FakeShelly;
 const plug = (id: number) => db.plug.findUniqueOrThrow({ where: { id } });
 
@@ -14,13 +17,14 @@ beforeAll(connectSite);
 afterAll(() => getMqtt().endAsync());
 beforeEach(async () => {
     await resetDb();
-    shelly = new FakeShelly("desk");
+    prefix = `desk-${++count}`;
+    shelly = new FakeShelly(prefix);
 });
 afterEach(() => shelly.stop());
 
 // Connects the plug and waits until the site knows it
 const connected = async (over = {}) => {
-    const { id } = await seedPlug({ online: false, on: null, onSince: null, ...over });
+    const { id } = await seedPlug({ mqttPrefix: prefix, online: false, on: null, onSince: null, ...over });
     await shelly.connect();
     await until(async () => (await plug(id)).online && (await plug(id)).on === shelly.on);
     return id;
@@ -84,16 +88,16 @@ describe("addPlug", () => {
         await seedLight({ id: 1 });
         await seedLight({ id: 2 });
         await shelly.connect();
-        const response = await post(addPlug, { name: "Desk", mqttPrefix: "desk", deviceIds: [1, 2] });
+        const response = await post(addPlug, { name: "Desk", mqttPrefix: prefix, deviceIds: [1, 2] });
         expect(response.status).toBe(200);
-        const added = await db.plug.findUniqueOrThrow({ where: { mqttPrefix: "desk" }, include: { devices: true } });
+        const added = await db.plug.findUniqueOrThrow({ where: { mqttPrefix: prefix }, include: { devices: true } });
         expect(added.devices.map((d) => d.id).sort()).toEqual([1, 2]);
         await until(async () => (await plug(added.id)).online);
     });
 
     it("rejects a prefix in use", async () => {
-        await seedPlug();
-        const response = await post(addPlug, { name: "Other", mqttPrefix: "desk", deviceIds: [] });
+        await seedPlug({ mqttPrefix: prefix });
+        const response = await post(addPlug, { name: "Other", mqttPrefix: prefix, deviceIds: [] });
         expect([response.status, await response.text()]).toEqual([409, "Another plug already uses this prefix"]);
     });
 
@@ -102,13 +106,13 @@ describe("addPlug", () => {
     });
 
     it("rejects lights that don't exist", async () => {
-        expect((await post(addPlug, { name: "Desk", mqttPrefix: "desk", deviceIds: [77] })).status).toBe(400);
+        expect((await post(addPlug, { name: "Desk", mqttPrefix: prefix, deviceIds: [77] })).status).toBe(400);
         expect(await db.plug.count()).toBe(0);
     });
 
     it("works without a broker", async () => {
         const restore = brokerDown();
-        const response = await post(addPlug, { name: "Desk", mqttPrefix: "desk", deviceIds: [] });
+        const response = await post(addPlug, { name: "Desk", mqttPrefix: prefix, deviceIds: [] });
         restore();
         expect(response.status).toBe(200);
     });
@@ -121,19 +125,19 @@ describe("updatePlug", () => {
         expect(await plug(id)).toMatchObject({ name: "Desk", online: false, on: null, power: null, onSince: null });
         await shelly.connect();
         shelly.commands = [];
-        await post(updatePlug, { id, name: "Desk", mqttPrefix: "desk", deviceIds: [] });
+        await post(updatePlug, { id, name: "Desk", mqttPrefix: prefix, deviceIds: [] });
         await until(async () => (await plug(id)).online);
         expect(shelly.commands).toEqual(["status_update"]);
     });
 
     it("keeps the state when only the name changes", async () => {
-        const { id } = await seedPlug({ power: 5 });
-        await post(updatePlug, { id, name: "New", mqttPrefix: "desk", deviceIds: [] });
+        const { id } = await seedPlug({ mqttPrefix: prefix, power: 5 });
+        await post(updatePlug, { id, name: "New", mqttPrefix: prefix, deviceIds: [] });
         expect(await plug(id)).toMatchObject({ name: "New", online: true, on: true, power: 5 });
     });
 
     it("moves lights between plugs and releases the others", async () => {
-        const desk = await seedPlug();
+        const desk = await seedPlug({ mqttPrefix: prefix });
         const shelf = await seedPlug({ name: "Shelf", mqttPrefix: "shelf" });
         await seedLight({ id: 1, plugId: desk.id });
         await seedLight({ id: 2, plugId: shelf.id });
