@@ -28,6 +28,9 @@ const send = async (path: string, body: unknown): Promise<Response> => {
 export function useHome() {
     const { data: state, error, isLoading, mutate } = useSWR("/api/state", load, {
         refreshInterval: REFRESH_MS,
+        // By default, a refresh is skipped if an answer arrived in the last two seconds, which
+        // is always the case when answers take longer than half a second
+        dedupingInterval: 500,
         // Polling pauses after an error, so keep trying at the same pace
         onErrorRetry: (_error, _key, _config, revalidate, options) => {
             setTimeout(() => revalidate(options), REFRESH_MS);

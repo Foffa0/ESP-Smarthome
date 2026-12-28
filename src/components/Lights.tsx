@@ -7,7 +7,9 @@ import PlugGroup from "@components/PlugGroup";
 const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4";
 
 export default function Lights({ home }: { home: HomeControls }) {
-    const groups = home.state ? groupLights(home.state) : [];
+    // Wide frames first, so that they leave no gaps between the tiles
+    const groups = (home.state ? groupLights(home.state) : [])
+        .sort((a, b) => Number(b.lights.length > 1) - Number(a.lights.length > 1));
     return (
         <section aria-labelledby="lights" className="mt-10">
             <h2 id="lights" className="mb-3 text-2xl font-semibold">Lights</h2>

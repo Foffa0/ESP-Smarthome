@@ -44,6 +44,18 @@ test("shows presses of the plug's own button", async ({ page, esp, shelly }) => 
     await expect(page.getByRole("switch")).not.toBeChecked({ timeout: 4000 });
 });
 
+test("keeps refreshing at the same pace when the site answers slowly", async ({ page, esp, shelly }) => {
+    const plug = await shelly({ lights: [await esp()] });
+    await page.route("**/api/state", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        await route.continue();
+    });
+    await page.goto("/");
+    await expect(page.getByRole("switch")).toBeChecked();
+    await plug.pressButton();
+    await expect(page.getByRole("switch")).not.toBeChecked({ timeout: 3500 });
+});
+
 test("goes back when the plug doesn't respond, and ignores a second press meanwhile", async ({ page, esp, shelly }) => {
     const plug = await shelly({ lights: [await esp()] });
     plug.ignoreCommands = true;
