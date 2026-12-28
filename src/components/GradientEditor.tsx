@@ -90,7 +90,7 @@ export default function GradientEditor({ parameter, onCommit, onDrag, disabled =
                 <div
                     ref={bar}
                     data-testid="gradient-bar"
-                    className="relative h-14 cursor-copy touch-none rounded-full"
+                    className="relative h-14 cursor-copy touch-none rounded-2xl"
                     style={{ background: lookBackground({ mode: Mode.Gradient, parameter: formatGradient(stops), brightness: 255 }) }}
                     onPointerDown={(event) => {
                         if (event.target === event.currentTarget) add(position(event));
@@ -128,7 +128,7 @@ export default function GradientEditor({ parameter, onCommit, onDrag, disabled =
                             <span
                                 className={clsx(
                                     "size-7 rounded-full border-[3px] border-white shadow-[0_0_0_1px_#0006]",
-                                    index === selected && "ring-2 ring-ink ring-offset-2 ring-offset-bg",
+                                    index === selected && "ring-2 ring-ink ring-offset-2",
                                 )}
                                 style={{ background: cssColor(stop) }}
                             />
@@ -136,7 +136,7 @@ export default function GradientEditor({ parameter, onCommit, onDrag, disabled =
                     ))}
                 </div>
             </div>
-            <div className="mb-8 mt-4 flex flex-wrap gap-3">
+            <div className="mb-6 mt-4 flex flex-wrap justify-center gap-3">
                 <Button disabled={disabled || stops.length >= MAX_STOPS} onClick={addInWidestGap}>Add color</Button>
                 <Button disabled={disabled || isEnd(selected)} onClick={remove}>Remove color</Button>
             </div>

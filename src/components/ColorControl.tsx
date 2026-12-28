@@ -66,7 +66,7 @@ export default function ColorControl({ color, onCommit, onDrag, disabled = false
 
     const shown = dragged ?? color;
     return (
-        <div inert={disabled} className={clsx("flex flex-wrap items-center justify-center gap-x-14 gap-y-6 sm:justify-start", disabled && "opacity-40")}>
+        <div inert={disabled} className={clsx("grid justify-items-center gap-6", disabled && "opacity-40")}>
             <div data-testid="wheel">
                 <Wheel
                     width={220}
@@ -79,7 +79,6 @@ export default function ColorControl({ color, onCommit, onDrag, disabled = false
                     }}
                 />
             </div>
-            <div className="grid justify-items-center gap-5 sm:justify-items-start">
             <div className="grid grid-cols-6 gap-1">
                 {SWATCHES.map(([name, swatch]) => {
                     const chosen = formatColor(swatch) === formatColor(shown);
@@ -94,7 +93,7 @@ export default function ColorControl({ color, onCommit, onDrag, disabled = false
                             className="grid size-11 place-items-center rounded-full"
                         >
                             <span
-                                className={clsx("size-9 rounded-full ", chosen && "ring-2 ring-ink ring-offset-4 ring-offset-bg")}
+                                className={clsx("size-9 rounded-full", chosen && "ring-2 ring-ink ring-offset-2 ring-offset-panel")}
                                 style={{ background: cssColor(swatch) }}
                             />
                         </button>
@@ -111,7 +110,6 @@ export default function ColorControl({ color, onCommit, onDrag, disabled = false
                     className="h-11 w-16 cursor-pointer rounded-xl border border-muted bg-transparent p-1"
                 />
             </label>
-            </div>
         </div>
     );
 }
