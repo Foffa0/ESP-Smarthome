@@ -46,3 +46,7 @@ export const sceneTargets = (
     }
     return targets;
 };
+
+export const formatPower = (watts: number): string => `${watts < 10 ? Number(watts.toFixed(1)) : Math.round(watts)} W`;
+
+export const percent = (brightness: number): string => `${Math.round((brightness / 255) * 100)}%`;

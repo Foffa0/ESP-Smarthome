@@ -1,16 +1,5 @@
-import Devices from "@components/Devices";
-import Scenes from "@components/Scenes"
+import Home from "@components/Home";
 
-export default function Home() {
-  return (
-    <div className="lg:py-24 py-10 px-10 max-w-3xl">
-      <div className="main"></div>
-        <section>
-          <Devices />
-        </section>
-        <section>
-          <Scenes />
-        </section>
-      </div>
-  );
+export default function Page() {
+  return <Home />;
 }

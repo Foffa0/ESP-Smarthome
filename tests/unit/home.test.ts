@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type HomeState, type Light, type LightState, Mode, type PlugInfo } from "@db/data";
-import { groupLights, lightState, sceneTargets, summary } from "@lib/home";
+import { formatPower, groupLights, lightState, percent, sceneTargets, summary } from "@lib/home";
 
 const now = new Date("2026-01-01T12:00:00Z");
 const ago = (s: number) => new Date(now.getTime() - s * 1000);
@@ -53,4 +53,9 @@ it("groups lights by plug, then lists lights without a plug", () => {
 it("uses recorded plug states and powers unrecorded plugs that feed the scene's lights", () => {
     expect(sceneTargets([{ plugId: 1, on: false }], [{ plugId: 1 }, { plugId: 2 }, { plugId: null }]))
         .toEqual(new Map([[1, false], [2, true]]));
+});
+
+it("formats power and brightness", () => {
+    expect([formatPower(0), formatPower(4.26), formatPower(12.4)]).toEqual(["0 W", "4.3 W", "12 W"]);
+    expect([percent(0), percent(153), percent(255)]).toEqual(["0%", "60%", "100%"]);
 });
