@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Mode } from "@db/data";
-import { formatGradient, lookBackground, normalizeParameter, parseEffect } from "@lib/look";
+import { colorAt, formatGradient, lookBackground, normalizeParameter, parseEffect } from "@lib/look";
 
 describe("normalizeParameter", () => {
     it.each([
@@ -38,4 +38,11 @@ it("renders backgrounds", () => {
     expect(lookBackground({ mode: Mode.Color, parameter: "1,2,3", brightness: 9 })).toBe("rgb(1 2 3)");
     expect(lookBackground({ mode: Mode.Gradient, parameter: "1,2,3,0|4,5,6,100", brightness: 9 }))
         .toBe("linear-gradient(90deg, rgb(1 2 3) 0%, rgb(4 5 6) 100%)");
+});
+
+it("mixes the color at a position of a gradient", () => {
+    const stops = [{ r: 0, g: 0, b: 0, pos: 0 }, { r: 255, g: 255, b: 255, pos: 100 }];
+    expect(colorAt(stops, 50)).toEqual({ r: 128, g: 128, b: 128 });
+    expect(colorAt(stops, 0)).toEqual({ r: 0, g: 0, b: 0 });
+    expect(colorAt([...stops.slice(0, 1), { r: 9, g: 9, b: 9, pos: 50 }, stops[1]], 50)).toEqual({ r: 9, g: 9, b: 9 });
 });

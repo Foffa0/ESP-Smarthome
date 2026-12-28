@@ -12,15 +12,13 @@
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
-    "@uiw/react-color-swatch": "^2.10.15",
+    "@uiw/color-convert": "^2.10.16",
     "@uiw/react-color-wheel": "^2.10.15",
     "clsx": "^2.1.0",
     "mqtt": "^5.10.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-gcolor-picker": "^1.3.5",
-    "react-range": "^1.10.0",
     "sharp": "^0.35.6",
     "swr": "^2.5.1"
   },

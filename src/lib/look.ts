@@ -106,3 +106,13 @@ export const lookBackground = ({ mode, parameter }: Look): string => {
             return cssColor(parseColor(parameter));
     }
 };
+
+// The color at a position between 0 and 100. Expects sorted stops that cover the whole range.
+export const colorAt = (stops: Stop[], pos: number): Rgb => {
+    const next = stops.findIndex((stop) => stop.pos >= pos);
+    const to = stops[next === -1 ? stops.length - 1 : next];
+    const from = stops[Math.max(0, stops.indexOf(to) - 1)];
+    const share = to.pos === from.pos ? 1 : (pos - from.pos) / (to.pos - from.pos);
+    const mix = (a: number, b: number) => Math.round(a + (b - a) * share);
+    return { r: mix(from.r, to.r), g: mix(from.g, to.g), b: mix(from.b, to.b) };
+};

@@ -1,6 +1,7 @@
 "use client"
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useRelease } from "@components/useRelease";
 
 const THUMB = 24;
 
@@ -17,19 +18,10 @@ export default function Slider({ label, value, min, max, onCommit, onDrag, disab
     // The position while dragging. Meanwhile, changes of value from outside don't matter.
     const [dragged, setDragged] = useState<number | null>(null);
     const input = useRef<HTMLInputElement>(null);
-    const commit = useRef(onCommit);
-    useEffect(() => { commit.current = onCommit; });
-
-    // React's onChange fires on every movement, only the native event waits for the release
-    useEffect(() => {
-        const element = input.current!;
-        const release = () => {
-            commit.current(Number(element.value));
-            setDragged(null);
-        };
-        element.addEventListener("change", release);
-        return () => element.removeEventListener("change", release);
-    }, []);
+    useRelease(input, (released) => {
+        onCommit(Number(released));
+        setDragged(null);
+    });
 
     const shown = dragged ?? value;
     const share = (shown - min) / (max - min);
