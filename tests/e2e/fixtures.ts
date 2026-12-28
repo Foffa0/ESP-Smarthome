@@ -56,6 +56,9 @@ export const test = base.extend<{ cleanDb: void } & Fixtures>({
             if (!on) await Promise.all(lights.map((l) => l.stop()));
             await shelly.connect();
             await until(async () => (await db.plug.findUniqueOrThrow({ where: { id } })).on === on);
+            // The site asks a plug for its state when it comes online
+            await until(() => shelly.commands.length > 0);
+            shelly.commands = [];
             return Object.assign(shelly, { id });
         });
         await Promise.all(all.map((shelly) => shelly.stop()));

@@ -5,10 +5,14 @@ import { showToast } from "@components/Toasts";
 import type { HomeState, Look } from "@db/data";
 
 const REFRESH_MS = 2500;
+// Without a limit, a request over a dead connection can hang for minutes
+const LOAD_TIMEOUT_MS = 5000;
+// Switching a plug and activating a scene wait up to three seconds for the plugs to confirm
+const SEND_TIMEOUT_MS = 10_000;
 const UNREACHABLE = "Can't reach the smarthome site";
 
 const load = async (url: string): Promise<HomeState> => {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
     if (!response.ok) throw new Error(`${response.status}`);
     return response.json();
 };
@@ -16,7 +20,11 @@ const load = async (url: string): Promise<HomeState> => {
 const send = async (path: string, body: unknown): Promise<Response> => {
     let response: Response;
     try {
-        response = await fetch(path, { method: "POST", body: JSON.stringify(body) });
+        response = await fetch(path, {
+            method: "POST",
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+        });
     } catch {
         throw new Error(UNREACHABLE);
     }
@@ -28,6 +36,8 @@ const send = async (path: string, body: unknown): Promise<Response> => {
 export function useHome() {
     const { data: state, error, isLoading, mutate } = useSWR("/api/state", load, {
         refreshInterval: REFRESH_MS,
+        // Without this, going offline would stop the requests and nobody would notice
+        refreshWhenOffline: true,
         // By default, a refresh is skipped if an answer arrived in the last two seconds, which
         // is always the case when answers take longer than half a second
         dedupingInterval: 500,

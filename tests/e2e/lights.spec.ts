@@ -70,6 +70,17 @@ test("goes back when the plug doesn't respond, and ignores a second press meanwh
     expect(plug.commands).toEqual(["off", "status_update"]);
 });
 
+test("gives up on a switch when the site never answers", async ({ page, esp, shelly }) => {
+    await shelly({ lights: [await esp()] });
+    await page.goto("/");
+    await page.route("**/api/plug/setPower", () => {});
+    const toggle = page.getByRole("switch");
+    await toggle.click();
+    await expect(page.getByText("Can't reach the smarthome site")).toBeVisible({ timeout: 13_000 });
+    await expect(toggle).toBeEnabled();
+    await expect(toggle).toBeChecked();
+});
+
 test("disables the switch of an offline plug", async ({ page }) => {
     const { id } = await seedPlug({ mqttPrefix: "nobody", online: false });
     await seedLight({ plugId: id });

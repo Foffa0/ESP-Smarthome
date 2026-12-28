@@ -27,6 +27,9 @@ const connected = async (over = {}) => {
     const { id } = await seedPlug({ mqttPrefix: prefix, online: false, on: null, onSince: null, ...over });
     await shelly.connect();
     await until(async () => (await plug(id)).online && (await plug(id)).on === shelly.on);
+    // The site asks a plug for its state when it comes online
+    await until(() => shelly.commands.length > 0);
+    shelly.commands = [];
     return id;
 };
 
@@ -41,10 +44,19 @@ describe("setPower", () => {
     });
 
     it("works when the plug doesn't report changes by itself", async () => {
-        const id = await connected();
         shelly.reportsChanges = false;
+        const id = await connected();
         expect((await post(setPower, { id, on: false })).status).toBe(200);
         expect((await plug(id)).on).toBe(false);
+    });
+
+    it("learns the state of a plug that comes back switched differently", async () => {
+        shelly.reportsChanges = false;
+        shelly.on = false;
+        const { id } = await seedPlug({ mqttPrefix: prefix, online: false, on: true });
+        await shelly.connect();
+        await until(async () => (await plug(id)).on === false);
+        expect(await plug(id)).toMatchObject({ online: true });
     });
 
     it("fails when the plug doesn't answer", async () => {

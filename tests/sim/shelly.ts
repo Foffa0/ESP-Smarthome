@@ -20,12 +20,12 @@ export class FakeShelly {
         this.client = client;
         await client.subscribeAsync(`${this.prefix}/command/switch:0`);
         await client.publishAsync(`${this.prefix}/online`, "true");
-        await this.report();
+        if (this.reportsChanges) await this.report();
     }
 
     async pressButton() {
         this.set(!this.on);
-        await this.report();
+        if (this.reportsChanges) await this.report();
     }
 
     async disconnect() {

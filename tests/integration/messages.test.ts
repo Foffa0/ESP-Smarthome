@@ -42,6 +42,11 @@ describe("lights", () => {
         expect(sent).toEqual([]);
     });
 
+    it("stores a color for a new light whose mode was never set", async () => {
+        await receive("/device/4/register", register(4, { mode: 255 }));
+        expect(await light(4)).toMatchObject({ mode: 0, parameter: "255,200,0" });
+    });
+
     it("sends a known light its saved look when it registers", async () => {
         const saved = await seedLight({ id: 4, status: 0, mode: 2, parameter: "4?90", brightness: 70 });
         await receive("/device/4/register", register(4, { name: "Strip" }));
@@ -93,6 +98,7 @@ describe("plugs", () => {
         await receive("other/online", "true");
         await receive("desk/status/switch:0", JSON.stringify({ id: 0, apower: 3 }));
         expect(await plug()).toEqual(before);
+        expect(sent).toEqual([]);
         expect(await db.plug.count()).toBe(1);
     });
 

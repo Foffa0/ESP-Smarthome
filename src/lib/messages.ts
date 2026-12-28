@@ -1,4 +1,4 @@
-import type { Mode } from "@db/data";
+import { Mode } from "@db/data";
 import prisma from "@lib/db";
 import { normalizeParameter } from "@lib/look";
 import { lookMessage, plugMessage, type Message } from "@lib/outbound";
@@ -21,6 +21,8 @@ interface Registration {
 const handleRegister = async (id: number, payload: string, publish: Publish) => {
     const data = JSON.parse(payload) as Registration;
     const registeredAt = new Date();
+    // A chip whose memory was never written reports 255
+    const mode = data.mode in Mode ? data.mode : Mode.Color;
     const known = await prisma.device.findUnique({ where: { id } });
     if (known !== null) {
         const device = await prisma.device.update({ where: { id }, data: { name: data.name, status: 1, registeredAt } });
@@ -33,9 +35,9 @@ const handleRegister = async (id: number, payload: string, publish: Publish) => 
             type: data.type,
             name: data.name,
             brightness: data.brightness,
-            mode: data.mode,
+            mode,
             // The firmware reports a color whatever its mode is
-            parameter: normalizeParameter(data.mode, data.parameter),
+            parameter: normalizeParameter(mode, data.parameter),
             status: 1,
             registeredAt,
             effects: { createMany: { data: data.effects.map((name) => ({ name })) } },
@@ -88,7 +90,10 @@ export const handleMessage = async (topic: string, payload: string, publish: Pub
     const plug = topic.match(/^([^/]+)\/(online|status\/switch:0)$/);
     if (plug === null) return;
     if (plug[2] === "online") {
-        await prisma.plug.updateMany({ where: { mqttPrefix: plug[1] }, data: { online: payload === "true" } });
+        const online = payload === "true";
+        const { count } = await prisma.plug.updateMany({ where: { mqttPrefix: plug[1] }, data: { online } });
+        // It may have been switched, or restarted in another state, while it was away
+        if (online && count > 0) publish(plugMessage(plug[1], "status_update"));
     } else {
         await handlePlugStatus(plug[1], payload);
     }

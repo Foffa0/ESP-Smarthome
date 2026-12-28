@@ -29,6 +29,9 @@ const plugIn = async (name: string, on: boolean) => {
     const { id } = await seedPlug({ name, mqttPrefix: shelly.prefix, on: null, online: false });
     await shelly.connect();
     await until(async () => (await db.plug.findUniqueOrThrow({ where: { id } })).on === on);
+    // The site asks a plug for its state when it comes online
+    await until(() => shelly.commands.length > 0);
+    shelly.commands = [];
     return { id, shelly };
 };
 

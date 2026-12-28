@@ -4,6 +4,8 @@ import type { Message } from "@lib/outbound";
 
 const TOPICS = ["/device/+/register", "/device/+/status", "+/online", "+/status/switch:0"];
 
+const RETRY_MS = 1000;
+
 export class BrokerDownError extends Error {}
 
 declare const globalThis: {
@@ -29,7 +31,17 @@ const createClient = (): MqttClient => {
 
     client.on("connect", () => {
         console.log("Connected to the MQTT broker");
-        enqueue("connecting", () => handleConnect(async () => { await client.subscribeAsync(TOPICS); }, publish));
+        enqueue("connecting", async () => {
+            // The database may still be starting. Giving up would leave the site without any messages.
+            while (client.connected) {
+                try {
+                    return await handleConnect(async () => { await client.subscribeAsync(TOPICS); }, publish);
+                } catch (error) {
+                    console.error("Failed to start listening, trying again:", error);
+                    await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+                }
+            }
+        });
     });
     client.on("message", (topic, payload) => {
         enqueue(topic, () => handleMessage(topic, payload.toString(), publish));
@@ -44,10 +56,11 @@ export const getMqtt = (): MqttClient => (globalThis.mqttGlobal ??= createClient
 export const isConnected = (): boolean => getMqtt().connected;
 
 // Refuses to publish without a connection. MQTT.js would otherwise keep the message and send it
-// later, when nobody expects a light to switch any more.
+// later, when nobody expects a light to switch any more. For the same reason it uses QoS 0: messages
+// with QoS 1 are sent again after reconnecting if the broker didn't confirm them.
 export const publish = ({ topic, payload }: Message): void => {
     if (!isConnected()) throw new BrokerDownError();
-    getMqtt().publish(topic, payload, { qos: 1, retain: false }, (error) => {
+    getMqtt().publish(topic, payload, { qos: 0, retain: false }, (error) => {
         if (error) console.error(`Failed to publish to ${topic}:`, error);
     });
 };
