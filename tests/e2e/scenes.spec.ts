@@ -1,0 +1,69 @@
+import type { Page } from "@playwright/test";
+import { db, expect, seedPlug, test, until } from "./fixtures";
+
+const dialog = (page: Page) => page.getByRole("dialog");
+const light = (id: number) => db.device.findUniqueOrThrow({ where: { id } });
+
+test("saves a scene and brings it back", async ({ page, esp, shelly }) => {
+    const strip = await esp({ parameter: "1,2,3", brightness: 40 });
+    const rope = await esp({ parameter: "4,5,6", brightness: 50 });
+    const plug = await shelly({ name: "Shelf plug", on: false, lights: [rope] });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Save scene" }).click();
+    await dialog(page).getByLabel("Name").fill("Movie");
+    await dialog(page).getByRole("slider", { name: "Color fade" }).press("End");
+    await dialog(page).getByRole("slider", { name: "Brightness fade" }).press("ArrowRight");
+    await dialog(page).getByRole("button", { name: "Save scene" }).click();
+    await expect(dialog(page)).toBeHidden();
+    const movie = page.getByRole("button", { name: "Movie" });
+    await expect(movie).toBeVisible();
+
+    await plug.pressButton();
+    await until(async () => (await light(2)).status === 1, 4000);
+    await db.device.updateMany({ data: { parameter: "9,9,9", brightness: 200 } });
+    strip.received = [];
+    await movie.click();
+    await until(() => strip.received.length === 1);
+    expect(strip.received[0]).toEqual({ mode: 0, parameter: "1,2,3", brightness: 40, fadeRate: 100, dimmerFadeRate: 2 });
+    await until(() => !plug.on);
+    expect(await light(2)).toMatchObject({ parameter: "4,5,6", brightness: 50 });
+});
+
+test("names the plugs that didn't respond", async ({ page, esp }) => {
+    const strip = await esp({ parameter: "1,2,3" });
+    const { id } = await seedPlug({ mqttPrefix: "nobody", online: false });
+    await db.scene.create({
+        data: {
+            name: "Movie",
+            devices: { create: [{ deviceId: 1, mode: 0, parameter: "7,7,7", brightness: 9 }] },
+            plugs: { create: [{ plugId: id, on: false }] },
+        },
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Movie" }).click();
+    await expect(page.getByText("Movie is on, but Desk plug didn't respond")).toBeVisible();
+    await until(() => strip.received.length === 1);
+});
+
+test("needs a name", async ({ page, esp }) => {
+    await esp();
+    await page.goto("/");
+    await page.getByRole("button", { name: "Save scene" }).click();
+    await dialog(page).getByRole("button", { name: "Save scene" }).click();
+    await expect(dialog(page)).toBeVisible();
+    await dialog(page).getByLabel("Name").fill("   ");
+    await dialog(page).getByRole("button", { name: "Save scene" }).click();
+    await expect(dialog(page)).toBeVisible();
+    expect(await db.scene.count()).toBe(0);
+});
+
+test("asks before deleting a scene", async ({ page }) => {
+    await db.scene.create({ data: { name: "Movie" } });
+    await page.goto("/");
+    await page.getByRole("region", { name: "Scenes" }).getByRole("button", { name: "Edit" }).click();
+    await page.getByRole("button", { name: "Delete Movie" }).click();
+    await expect(dialog(page).getByRole("heading", { name: "Delete Movie?" })).toBeVisible();
+    await dialog(page).getByRole("button", { name: "Delete", exact: true }).click();
+    await until(async () => (await db.scene.count()) === 0);
+    await expect(page.getByRole("button", { name: "Delete Movie" })).toBeHidden();
+});

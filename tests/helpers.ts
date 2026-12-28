@@ -8,7 +8,7 @@ export const db = new PrismaClient({ datasourceUrl: TEST_ENV.DATABASE_URL });
 export const resetDb = async () => {
     const [{ name }] = await db.$queryRaw<{ name: string }[]>`SELECT current_database()::text AS name`;
     if (name !== "smarthome_test") throw new Error(`Refusing to clear the database "${name}"`);
-    await db.$transaction([
+    const clear = () => db.$transaction([
         db.scenePlug.deleteMany(),
         db.deviceData.deleteMany(),
         db.effect.deleteMany(),
@@ -16,6 +16,8 @@ export const resetDb = async () => {
         db.device.deleteMany(),
         db.plug.deleteMany(),
     ]);
+    // The site may still be saving something from the previous test, which can end in a deadlock
+    await clear().catch(clear);
 };
 
 export const seedLight = (over: Partial<Prisma.DeviceUncheckedCreateInput> = {}): Promise<Device> =>
