@@ -1,84 +1,53 @@
-import mqtt from "mqtt"; // import namespace "mqtt"
-import prisma from "./db";
+import mqtt, { type MqttClient } from "mqtt";
+import { handleConnect, handleMessage } from "@lib/messages";
+import type { Message } from "@lib/outbound";
 
+const TOPICS = ["/device/+/register", "/device/+/status", "+/online", "+/status/switch:0"];
 
-const clientId = `mqtt_${Math.random().toString(16).slice(3)}`
-const mqttClientSingleton = () => {
-    let client = mqtt.connect("mqtt://mqtt-smarthome:1883", {clientId: clientId, connectTimeout: 4000, username: "user1", password: "esp-smarthome"}); // create a client
-    client.on('connect', () => {
-      console.log('Connected');
-      client.subscribe(["/device/#"], () => {
-        console.log("Subscribed to topic");
-      });
-    });
-    client.on('error', (error) => {
-      console.log(error);
-      console.log(error.name);
-      console.log(error.message);
-    })
-
-    client.on('message', async(topic, payload) => {
-      console.log('Received Message:', topic, payload.toString());
-      if (topic.match(/\/device\/[0-9]+\/register/i)) {
-        const data : {id: number, name: string, type: number, brightness: number, mode: number, parameter: string, effects: string[]} = JSON.parse(payload.toString());
-
-        const device = await prisma.device.findUnique({
-            where: {
-                id: data.id,
-            }
-        });
-        console.log("device: ", device);
-        if (device == null) {
-            const dev = await prisma.device.create({
-                data: {
-                    id: data.id,
-                    type: data.type,
-                    name: data.name,
-                    brightness: data.brightness,
-                    mode: data.mode,
-                    parameter: data.parameter,
-                    status: 1,
-                    effects: {
-                        createMany: {
-                            data: data.effects.map((effect) => ({
-                                name: effect,
-                            })),
-                        }
-                    }
-                }
-            });
-            console.log("created device:", dev);
-        } else {
-            const dev = await prisma.device.update({
-                where: { id: device.id },
-                data: {
-                  name: data.name,
-                  status: 1,
-                }
-            });
-        }
-      } else if (topic.match(/\/device\/[0-9]+\/status/i)) {
-        var arr = topic.match(/[0-9]+/i);
-        if (arr != null){
-          const dev = await prisma.device.update({
-            where: { id: Number(arr[0][0]) },
-            data: {
-              status: Number(payload.toString()),
-            }
-          });
-        }
-      }
-    });
-    return client;
-}
+export class BrokerDownError extends Error {}
 
 declare const globalThis: {
-  mqttGlobal: ReturnType<typeof mqttClientSingleton>;
+    mqttGlobal: MqttClient | undefined;
 } & typeof global;
 
-const mqttClient = globalThis.mqttGlobal ?? mqttClientSingleton()
+const createClient = (): MqttClient => {
+    const client = mqtt.connect(process.env.MQTT_URL ?? "mqtt://mqtt-smarthome:1883", {
+        clientId: `mqtt_${Math.random().toString(16).slice(3)}`,
+        connectTimeout: 4000,
+        username: process.env.MQTT_USER ?? "user1",
+        password: process.env.MQTT_PASSWORD ?? "esp-smarthome",
+        // handleConnect subscribes itself, after it has reset the plugs
+        resubscribe: false,
+        queueQoSZero: false,
+    });
 
-export default mqttClient
- 
+    // Handles one thing at a time, so that messages take effect in the order they arrived
+    let queue = Promise.resolve();
+    const enqueue = (description: string, work: () => Promise<void>) => {
+        queue = queue.then(work).catch((error) => console.error(`Failed to handle ${description}:`, error));
+    };
 
-if (process.env.NODE_ENV !== 'production') globalThis.mqttGlobal = mqttClient
+    client.on("connect", () => {
+        console.log("Connected to the MQTT broker");
+        enqueue("connecting", () => handleConnect(async () => { await client.subscribeAsync(TOPICS); }, publish));
+    });
+    client.on("message", (topic, payload) => {
+        enqueue(topic, () => handleMessage(topic, payload.toString(), publish));
+    });
+    client.on("error", (error) => console.error("MQTT error:", error.message));
+    return client;
+};
+
+// Next.js bundles routes separately, so the client has to live outside of this module to be shared
+export const getMqtt = (): MqttClient => (globalThis.mqttGlobal ??= createClient());
+
+export const isConnected = (): boolean => getMqtt().connected;
+
+// Refuses to publish without a connection. MQTT.js would otherwise keep the message and send it
+// later, when nobody expects a light to switch any more.
+export const publish = ({ topic, payload }: Message): void => {
+    if (!isConnected()) throw new BrokerDownError();
+    getMqtt().publish(topic, payload, { qos: 1, retain: false }, (error) => {
+        if (error) console.error(`Failed to publish to ${topic}:`, error);
+    });
+};

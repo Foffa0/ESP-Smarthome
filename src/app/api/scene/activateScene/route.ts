@@ -1,6 +1,6 @@
 import { IDevice } from "@db/data";
 import prisma from "@lib/db";
-import mqttClient from "@lib/mqtt";
+import { getMqtt } from "@lib/mqtt";
 import { parseId, withValidation } from "@lib/validation";
 
 interface ISceneData {
@@ -43,7 +43,7 @@ export const POST = withValidation(async (request) => {
     
     let devData : {brightness: number, mode: number, parameter: string, fadeRate: number, dimmerFadeRate: number} = {brightness: scene.devices[i].brightness, mode: scene.devices[i].mode, parameter: scene.devices[i].parameter, fadeRate: scene.fadeTime, dimmerFadeRate: scene.dimmerFadeTime};
 
-    mqttClient.publish(`/device/${dev.id}/set`, JSON.stringify(devData), { qos: 1, retain: false }, (error, packet) => {
+    getMqtt().publish(`/device/${dev.id}/set`, JSON.stringify(devData), { qos: 1, retain: false }, (error, packet) => {
       if (error) {
         console.error(error);
       }

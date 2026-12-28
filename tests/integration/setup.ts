@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { TEST_ENV } from "../services";
+import { TEST_ENV } from "../services.mjs";
 
 export default function setup() {
     execSync("npx prisma migrate deploy", { env: { ...process.env, ...TEST_ENV }, stdio: "pipe" });

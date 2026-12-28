@@ -1,7 +1,5 @@
 import prisma from "@lib/db";
-import mqttClient from "@lib/mqtt";
 
-//console.log(mqttClient.connected);
 
 export const GET = async (request: Request)=> {
     const devices = await prisma.device.findMany({

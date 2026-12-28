@@ -1,5 +1,5 @@
 import prisma from "@lib/db";
-import mqttClient from "@lib/mqtt";
+import { getMqtt } from "@lib/mqtt";
 import { parseDevice, withValidation } from "@lib/validation";
 
 export const POST = withValidation(async (request) => {
@@ -11,7 +11,7 @@ export const POST = withValidation(async (request) => {
         return new Response('Device not found', { status: 404 });
     }
 
-    mqttClient.publish(`/device/${data.id}/set`, JSON.stringify(data), { qos: 1, retain: false }, (error, packet) => {
+    getMqtt().publish(`/device/${data.id}/set`, JSON.stringify(data), { qos: 1, retain: false }, (error, packet) => {
         if (error) {
           console.error(error)
         }

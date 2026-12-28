@@ -1,11 +1,11 @@
 import { PrismaClient, type Device, type Plug, type Prisma } from "@prisma/client";
-import { TEST_ENV } from "./services";
+import { TEST_ENV } from "./services.mjs";
 
 // Always the test database, whatever DATABASE_URL says
 export const db = new PrismaClient({ datasourceUrl: TEST_ENV.DATABASE_URL });
 
 export const resetDb = async () => {
-    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("localhost:55432")) {
+    if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes("127.0.0.1:55432")) {
         throw new Error("Refusing to run against a database that isn't the test database");
     }
     await db.$transaction([
