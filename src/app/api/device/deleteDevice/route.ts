@@ -1,23 +1,24 @@
 import prisma from "@lib/db";
+import { parseId, withValidation } from "@lib/validation";
 
-export const POST = async (request: Request) => {
-    const data = await request.json();
+export const POST = withValidation(async (request) => {
+    const id = await parseId(request);
 
     const deleteEffects = prisma.effect.deleteMany({
         where: {
-            deviceId: data.id,
+            deviceId: id,
         },
     });
 
     const deleteDeviceData = prisma.deviceData.deleteMany({
         where: {
-            deviceId: data.id,
+            deviceId: id,
         },
     });
 
     const deleteDevice = prisma.device.delete({
         where: {
-            id: data.id,
+            id,
         },
     });
 
@@ -26,4 +27,4 @@ export const POST = async (request: Request) => {
     return new Response('Success!', {
         status: 200,
     });
-}
+});

@@ -1,18 +1,18 @@
-import { IScene } from "@db/data";
 import prisma from "@lib/db";
+import { parseId, withValidation } from "@lib/validation";
 
-export const POST = async (request: Request) => {
-    const data : IScene = await request.json();
+export const POST = withValidation(async (request) => {
+    const id = await parseId(request);
 
     const deleteDeviceData = prisma.deviceData.deleteMany({
         where: {
-            sceneId: data.id,
+            sceneId: id,
         },
     });
 
     const deleteScene = prisma.scene.delete({
         where: {
-            id: data.id,
+            id,
         },
     });
 
@@ -21,4 +21,4 @@ export const POST = async (request: Request) => {
     return new Response('Success!', {
         status: 200,
     });
-}
+});

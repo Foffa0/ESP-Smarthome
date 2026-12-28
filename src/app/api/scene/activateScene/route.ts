@@ -1,6 +1,7 @@
 import { IDevice } from "@db/data";
 import prisma from "@lib/db";
 import mqttClient from "@lib/mqtt";
+import { parseId, withValidation } from "@lib/validation";
 
 interface ISceneData {
     ip: string,
@@ -12,11 +13,11 @@ interface IDeviceFadeRate extends IDevice {
   dimmerFadeRate: number
 }
 
-export const POST = async (request: Request) => {
-  const data = await request.json();
+export const POST = withValidation(async (request) => {
+  const id = await parseId(request);
   const scene = await prisma.scene.findUnique({
     where: {
-      id: data.id,
+      id,
     },
     include: {
       devices: true,
@@ -38,7 +39,7 @@ export const POST = async (request: Request) => {
       }
     }) as IDeviceFadeRate;
     
-    if (dev == null) return;
+    if (dev == null) continue;
     
     let devData : {brightness: number, mode: number, parameter: string, fadeRate: number, dimmerFadeRate: number} = {brightness: scene.devices[i].brightness, mode: scene.devices[i].mode, parameter: scene.devices[i].parameter, fadeRate: scene.fadeTime, dimmerFadeRate: scene.dimmerFadeTime};
 
@@ -103,4 +104,4 @@ export const POST = async (request: Request) => {
   return new Response('Success!', {
     status: 200,
   });
-}
+});

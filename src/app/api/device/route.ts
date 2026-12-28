@@ -1,12 +1,13 @@
 import prisma from "@lib/db";
+import { parseIdParam, withValidation } from "@lib/validation";
 
 // Listening for new Devices
-export const GET = async (request: Request)=> {
+export const GET = withValidation(async (request) => {
     const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
+    const id = parseIdParam(searchParams.get('id'));
     const device = await prisma.device.findUnique({
         where: {
-            id: Number(id),
+            id,
         },
         include: {
             effects: {
@@ -17,4 +18,4 @@ export const GET = async (request: Request)=> {
         },
     });
     return Response.json({ device: device })
-}
+});

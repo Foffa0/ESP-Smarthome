@@ -1,8 +1,8 @@
-import { IScene } from "@db/data";
 import prisma from "@lib/db";
+import { parseScene, withValidation } from "@lib/validation";
 
-export const POST = async (request: Request)=> {
-    const data : IScene = await request.json();
+export const POST = withValidation(async (request) => {
+    const data = await parseScene(request);
 
     const devices = await prisma.device.findMany();
     await prisma.scene.create({
@@ -26,4 +26,4 @@ export const POST = async (request: Request)=> {
     return new Response('Success!', {
         status: 200,
     });
-}
+});
