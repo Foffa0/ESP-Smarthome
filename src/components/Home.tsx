@@ -14,6 +14,7 @@ export default function Home() {
                 {home.state ? summary(home.state.lights) : "Your lights"}
             </h1>
             <ScenesBar home={home} />
+            <hr className="divider my-8 sm:my-10" />
             <Lights home={home} />
         </div>
     );

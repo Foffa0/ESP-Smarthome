@@ -23,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       <body className={font.className}>
         <Header />
         <ConnectionBanner />
-        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:pt-8 sm:px-6">{children}</main>
         <Toasts />
       </body>
     </html>

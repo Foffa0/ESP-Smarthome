@@ -27,7 +27,7 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
     };
 
     return (
-        <section aria-labelledby="scenes" className="band pb-8 sm:pb-10">
+        <section aria-labelledby="scenes">
             <div className="mb-4 flex flex-wrap items-center gap-2">
                 <h2 id="scenes" className="mr-auto text-3xl font-semibold tracking-tight">Scenes</h2>
                 {home.state && home.state.lights.length > 0 && <Button onClick={() => setSaving(true)}>Save scene</Button>}
@@ -41,7 +41,7 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
             {/* One row to swipe through on phones, so that the lights aren't far down */}
             <div className="scenes -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 py-1 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4 sm:overflow-visible sm:p-0">
                 {home.loading && [0, 1, 2].map((i) => (
-                    <div key={i} className="h-40 w-44 shrink-0 animate-pulse rounded-3xl bg-bg sm:h-44 sm:w-auto" />
+                    <div key={i} className="h-40 w-44 shrink-0 animate-pulse rounded-3xl bg-panel sm:h-44 sm:w-auto" />
                 ))}
                 {scenes.map((scene) => (
                     <button
