@@ -16,6 +16,9 @@ const createClient = (): MqttClient => {
     const client = mqtt.connect(process.env.MQTT_URL ?? "mqtt://mqtt-smarthome:1883", {
         clientId: `mqtt_${Math.random().toString(16).slice(3)}`,
         connectTimeout: 4000,
+        // A dead connection goes unnoticed for up to 1.5 times this long, and commands sent
+        // meanwhile are lost. The default is a minute.
+        keepalive: 15,
         username: process.env.MQTT_USER ?? "user1",
         password: process.env.MQTT_PASSWORD ?? "esp-smarthome",
         // handleConnect subscribes itself, after it has reset the plugs

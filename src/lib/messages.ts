@@ -13,20 +13,47 @@ interface Registration {
     name: string,
     type: number,
     brightness: number,
-    mode: Mode,
+    mode: number,
     parameter: string,
     effects: string[],
 }
 
+const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
+const isInt = (value: unknown, max: number): value is number =>
+    Number.isInteger(value) && (value as number) >= 0 && (value as number) <= max;
+
+const parseRegistration = (payload: string): Registration => {
+    const data = JSON.parse(payload) as Partial<Record<keyof Registration, unknown>> | null;
+    const valid = data !== null && isText(data.name) && isInt(data.type, 255) && isInt(data.brightness, 255)
+        && isInt(data.mode, 255) && isText(data.parameter) && Array.isArray(data.effects) && data.effects.every(isText);
+    if (!valid) throw new Error(`Invalid registration: ${payload}`);
+    return data as Registration;
+};
+
+// An effect's position is what gets sent to the light, so the order matters too
+const updateEffects = async (deviceId: number, names: string[]) => {
+    const stored = await prisma.effect.findMany({ where: { deviceId }, orderBy: { id: "asc" } });
+    if (stored.length === names.length && stored.every(({ name }, i) => name === names[i])) return;
+    await prisma.$transaction([
+        prisma.effect.deleteMany({ where: { deviceId } }),
+        prisma.effect.createMany({ data: names.map((name) => ({ deviceId, name })) }),
+    ]);
+};
+
 const handleRegister = async (id: number, payload: string, publish: Publish) => {
-    const data = JSON.parse(payload) as Registration;
+    const data = parseRegistration(payload);
     const registeredAt = new Date();
     // A chip whose memory was never written reports 255
-    const mode = data.mode in Mode ? data.mode : Mode.Color;
+    const mode: Mode = data.mode in Mode ? data.mode : Mode.Color;
     const known = await prisma.device.findUnique({ where: { id } });
     if (known !== null) {
-        const device = await prisma.device.update({ where: { id }, data: { name: data.name, status: 1, registeredAt } });
+        const device = await prisma.device.update({
+            where: { id },
+            data: { name: data.name, type: data.type, status: 1, registeredAt },
+        });
         publish(lookMessage(device));
+        // New firmware can bring other effects
+        await updateEffects(id, data.effects);
         return;
     }
     await prisma.device.create({
@@ -105,5 +132,9 @@ export const handleConnect = async (subscribe: () => Promise<void>, publish: Pub
     await subscribe();
     for (const { mqttPrefix } of await prisma.plug.findMany()) {
         publish(plugMessage(mqttPrefix, "status_update"));
+    }
+    // Lights that restarted while the site was away have registered without getting their look
+    for (const device of await prisma.device.findMany({ orderBy: { id: "asc" } })) {
+        publish(lookMessage(device));
     }
 };

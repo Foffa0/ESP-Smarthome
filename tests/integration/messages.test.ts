@@ -62,6 +62,45 @@ describe("lights", () => {
         await receive("/device/4/status", "0");
         expect((await light(4)).status).toBe(0);
     });
+
+    it("marks a light as connected when it says so", async () => {
+        await seedLight({ id: 4, status: 0 });
+        await receive("/device/4/status", "1");
+        expect((await light(4)).status).toBe(1);
+    });
+
+    it("takes over the type and effects of a light with new firmware", async () => {
+        await receive("/device/4/register", register(4));
+        await receive("/device/4/register", register(4, { type: 2, effects: ["Lava", "Ocean", "Random"] }));
+        expect((await light(4)).type).toBe(2);
+        expect((await db.effect.findMany({ orderBy: { id: "asc" } })).map((e) => e.name)).toEqual(["Lava", "Ocean", "Random"]);
+    });
+
+    it("leaves the stored effects alone when they didn't change", async () => {
+        await receive("/device/4/register", register(4));
+        const before = await db.effect.findMany({ orderBy: { id: "asc" } });
+        await receive("/device/4/register", register(4));
+        expect(await db.effect.findMany({ orderBy: { id: "asc" } })).toEqual(before);
+    });
+
+    it.each([
+        ["no effects", { effects: undefined }],
+        ["effects that aren't text", { effects: ["Ocean", null] }],
+        ["no name", { name: "" }],
+        ["a type that isn't a number", { type: "0" }],
+        ["an impossible brightness", { brightness: 256 }],
+        ["a parameter that isn't text", { parameter: 5 }],
+    ])("rejects a registration with %s", async (_what, over) => {
+        await expect(receive("/device/4/register", register(4, over))).rejects.toThrow("Invalid registration");
+        expect(await db.device.count()).toBe(0);
+    });
+
+    it("sends every light its saved look after connecting to the broker", async () => {
+        const on = await seedLight({ id: 1 });
+        const off = await seedLight({ id: 2, status: 0, mode: 2, parameter: "4?90" });
+        await handleConnect(async () => { expect(sent).toEqual([]); }, publish);
+        expect(sent).toEqual([lookMessage(on), lookMessage(off)]);
+    });
 });
 
 describe("plugs", () => {
