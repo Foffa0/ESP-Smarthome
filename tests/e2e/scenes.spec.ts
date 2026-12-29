@@ -67,3 +67,21 @@ test("asks before deleting a scene", async ({ page }) => {
     await until(async () => (await db.scene.count()) === 0);
     await expect(page.getByRole("button", { name: "Delete Movie" })).toBeHidden();
 });
+
+test("scene cards shrink with the screen, like light cards", async ({ page, esp }) => {
+    await esp({ name: "Rope" });
+    await esp({ name: "Strip" });
+    for (const name of ["Movie", "Evening", "Reading"]) await db.scene.create({ data: { name } });
+    await page.goto("/");
+    const width = async (role: "button" | "article", name: string) =>
+        (await page.getByRole(role, { name, exact: true }).boundingBox())!.width;
+    for (const screen of [320, 360, 480, 600]) {
+        await page.setViewportSize({ width: screen, height: 740 });
+        const [scene, light] = [await width("button", "Movie"), await width("article", "Rope")];
+        expect(scene / light, `at ${screen}px`).toBeGreaterThan(0.85);
+        expect(scene / light, `at ${screen}px`).toBeLessThanOrEqual(1);
+        // The third card has to peek in, or nobody would know that there is more
+        const third = (await page.getByRole("button", { name: "Reading", exact: true }).boundingBox())!;
+        expect(screen - third.x, `at ${screen}px`).toBeGreaterThan(15);
+    }
+});

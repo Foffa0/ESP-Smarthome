@@ -20,7 +20,7 @@ export default function Lights({ home }: { home: HomeControls }) {
     return (
         <section aria-labelledby="lights">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-                <h2 id="lights" className="mr-auto text-3xl font-semibold tracking-tight">Lights</h2>
+                <h2 id="lights" className="mr-auto text-3xl font-semibold tracking-tight max-[359px]:text-2xl">Lights</h2>
                 {home.state && <Button onClick={() => setDialog({})}>Add plug</Button>}
                 {groups.length > 0 && (
                     <Button aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</Button>

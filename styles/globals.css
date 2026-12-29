@@ -127,7 +127,7 @@ body {
   inset: 0 1rem 3.25rem;
   display: flex;
   justify-content: center;
-  gap: 0.875rem;
+  gap: clamp(0.5rem, 2vw, 0.875rem);
 }
 
 .scene-picture > *,
@@ -150,7 +150,7 @@ body {
 .scene-picture .strips {
   display: flex;
   flex-direction: column;
-  min-width: 48%;
+  min-width: 40%;
   padding-top: 1.25rem;
 }
 
