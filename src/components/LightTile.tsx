@@ -31,12 +31,12 @@ export default function LightTile({ light, plug, home, framed = false, onEditPlu
             aria-label={light.name}
             className={clsx("flex min-w-0 flex-col overflow-hidden rounded-3xl", framed ? "bg-bg" : "bg-panel")}
         >
-            <Link href={`/devices/${light.id}`} className="block min-w-0 rounded-3xl focus-visible:-outline-offset-4">
+            <Link href={`/devices/${light.id}`} className="flex min-w-0 flex-1 flex-col rounded-3xl focus-visible:-outline-offset-4">
                 <LightPreview type={light.type} look={shown} lit={light.state === "on"} size="tile" />
                 <h3 className="truncate px-4 pt-3 text-lg font-semibold leading-tight">{light.name}</h3>
                 <p className="truncate px-4 tabular-nums text-muted">{lightText(shown)}</p>
             </Link>
-            <div className="mt-auto px-4 pb-3">
+            <div className="px-4 pb-3">
                 {editing && (
                     <div className="grid gap-2 pt-3">
                         {plug && <Button onClick={() => onEditPlug(plug)}>Edit plug</Button>}

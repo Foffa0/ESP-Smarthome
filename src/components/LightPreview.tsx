@@ -20,7 +20,7 @@ export default function LightPreview({ type, look, lit, size }: {
     return (
         <div
             aria-hidden
-            className={clsx("wall", size === "tile" ? "h-28 sm:h-32" : "h-56 rounded-3xl sm:h-72 lg:h-96")}
+            className={clsx("wall", size === "tile" ? "min-h-28 flex-1 sm:min-h-32" : "h-56 rounded-3xl sm:h-72 lg:h-96")}
             data-kind={kinds[type] ?? "matrix"}
             data-lit={shines || undefined}
             style={style}

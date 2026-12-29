@@ -35,9 +35,9 @@ body {
   position: absolute;
   inset: 0;
   background: var(--paint);
-  opacity: var(--level);
+  opacity: calc(var(--level) * 0.45);
   transition: opacity 0.5s;
-  mask-image: radial-gradient(circle at 50% 52%, #000 5%, rgb(0 0 0 / 0.35) 35%, transparent 72%);
+  mask-image: radial-gradient(circle closest-side at 50% 52%, #000 25%, rgb(0 0 0 / 0.35) 65%, transparent 115%);
 }
 
 .wall .fixture {
@@ -53,7 +53,7 @@ body {
 /* An LED strip mounted near the top, shining down the wall */
 .wall[data-kind="strip"] .glow {
   mask-image:
-    linear-gradient(to bottom, transparent 6%, #000 24%, rgb(0 0 0 / 0.4) 55%, transparent 100%),
+    linear-gradient(to bottom, transparent 14%, #000 24%, rgb(0 0 0 / 0.35) 45%, transparent 78%),
     linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
   mask-composite: intersect;
 }

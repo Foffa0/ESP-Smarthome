@@ -4,6 +4,7 @@ import type { SceneInfo } from "@db/data";
 import { lookBackground } from "@lib/look";
 import type { HomeControls } from "@lib/useHome";
 import Button from "@components/Button";
+import { GRID } from "@components/grid";
 import ConfirmDialog from "@components/ConfirmDialog";
 import SceneDialog from "@components/SceneDialog";
 import { showToast } from "@components/Toasts";
@@ -12,13 +13,15 @@ const list = new Intl.ListFormat("en");
 
 function Swatches({ scene }: { scene: SceneInfo }) {
     return (
-        <span aria-hidden className="flex shrink-0 -space-x-1.5">
+        <span aria-hidden className="flex h-14 w-full gap-1 overflow-hidden rounded-2xl sm:h-16">
             {scene.looks.slice(0, 5).map((look, i) => (
-                <span
-                    key={i}
-                    className="size-6 rounded-full border-2 border-panel"
-                    style={{ background: look.brightness > 0 ? lookBackground(look) : "var(--wall)" }}
-                />
+                <span key={i} className="flex-1 rounded-md bg-line">
+                    <span
+                        className="block h-full rounded-md"
+                        // Dimmed like the light itself, but never so much that the color gets lost
+                        style={{ background: lookBackground(look), opacity: look.brightness && 0.4 + (0.5 * look.brightness) / 255 }}
+                    />
+                </span>
             ))}
         </span>
     );
@@ -52,7 +55,7 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
             {home.state && scenes.length === 0 && (
                 <p className="text-muted">Set your lights the way you like them, then save them as a scene.</p>
             )}
-            <div className="flex flex-wrap gap-3">
+            <div className={GRID}>
                 {scenes.map((scene) => (
                     <button
                         key={scene.id}
@@ -61,11 +64,15 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
                         aria-busy={activating === scene.id || undefined}
                         disabled={!editing && (!home.usable || activating !== null)}
                         onClick={() => (editing ? setDeleting(scene) : activate(scene))}
-                        className={`flex min-h-14 min-w-0 max-w-full items-center gap-3 rounded-2xl bg-panel px-5 text-lg font-semibold transition-colors hover:bg-line disabled:opacity-60 ${activating === scene.id ? "animate-pulse" : ""}`}
+                        className={`flex min-w-0 flex-col rounded-3xl bg-panel p-2 text-left transition-colors hover:bg-line disabled:opacity-60 ${activating === scene.id ? "animate-pulse" : ""}`}
                     >
                         <Swatches scene={scene} />
-                        <span className="truncate">{scene.name}</span>
-                        {editing && <span className="text-base text-danger">Delete</span>}
+                        <span className="block w-full px-2 pb-1.5 pt-3">
+                            <span className="block truncate text-lg font-semibold leading-tight">{scene.name}</span>
+                            {editing
+                                ? <span className="font-semibold text-danger">Delete</span>
+                                : <span className="text-muted">{scene.looks.length} {scene.looks.length === 1 ? "light" : "lights"}</span>}
+                        </span>
                     </button>
                 ))}
             </div>
