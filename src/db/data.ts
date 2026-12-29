@@ -31,10 +31,16 @@ export interface PlugInfo {
     power: number | null, // watts
 }
 
+// How a scene sets one of its lights
+export interface SceneLook extends Look {
+    type: number,
+    powered: boolean, // false if the scene turns off the light's plug
+}
+
 export interface SceneInfo {
     id: number,
     name: string,
-    looks: Look[],
+    looks: SceneLook[],
 }
 
 // Everything the browser needs, returned by GET /api/state

@@ -1,31 +1,15 @@
 "use client"
 import { useState } from "react";
 import type { SceneInfo } from "@db/data";
-import { lookBackground } from "@lib/look";
 import type { HomeControls } from "@lib/useHome";
 import Button from "@components/Button";
 import { GRID } from "@components/grid";
 import ConfirmDialog from "@components/ConfirmDialog";
+import ScenePicture from "@components/ScenePicture";
 import SceneDialog from "@components/SceneDialog";
 import { showToast } from "@components/Toasts";
 
 const list = new Intl.ListFormat("en");
-
-function Swatches({ scene }: { scene: SceneInfo }) {
-    return (
-        <span aria-hidden className="flex h-14 w-full gap-1 overflow-hidden rounded-2xl sm:h-16">
-            {scene.looks.slice(0, 5).map((look, i) => (
-                <span key={i} className="flex-1 rounded-md bg-line">
-                    <span
-                        className="block h-full rounded-md"
-                        // Dimmed like the light itself, but never so much that the color gets lost
-                        style={{ background: lookBackground(look), opacity: look.brightness && 0.4 + (0.5 * look.brightness) / 255 }}
-                    />
-                </span>
-            ))}
-        </span>
-    );
-}
 
 export default function ScenesBar({ home }: { home: HomeControls }) {
     const [editing, setEditing] = useState(false);
@@ -64,14 +48,12 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
                         aria-busy={activating === scene.id || undefined}
                         disabled={!editing && (!home.usable || activating !== null)}
                         onClick={() => (editing ? setDeleting(scene) : activate(scene))}
-                        className={`flex min-w-0 flex-col rounded-3xl bg-panel p-2 text-left transition-colors hover:bg-line disabled:opacity-60 ${activating === scene.id ? "animate-pulse" : ""}`}
+                        className={`scene relative h-40 min-w-0 overflow-hidden rounded-3xl text-left disabled:opacity-60 sm:h-44 ${activating === scene.id ? "animate-pulse" : ""}`}
                     >
-                        <Swatches scene={scene} />
-                        <span className="block w-full px-2 pb-1.5 pt-3">
-                            <span className="block truncate text-lg font-semibold leading-tight">{scene.name}</span>
-                            {editing
-                                ? <span className="font-semibold text-danger">Delete</span>
-                                : <span className="text-muted">{scene.looks.length} {scene.looks.length === 1 ? "light" : "lights"}</span>}
+                        <ScenePicture looks={scene.looks} />
+                        <span className="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-3 px-4 pb-3.5">
+                            <span className="truncate text-xl font-semibold leading-tight">{scene.name}</span>
+                            {editing && <span className="font-semibold text-danger">Delete</span>}
                         </span>
                     </button>
                 ))}

@@ -1,6 +1,6 @@
-import type { HomeState, Look } from "@db/data";
+import type { HomeState, Look, SceneInfo } from "@db/data";
 import prisma from "@lib/db";
-import { lightState } from "@lib/home";
+import { lightState, sceneTargets } from "@lib/home";
 import { normalizeParameter } from "@lib/look";
 import { isConnected } from "@lib/mqtt";
 
@@ -17,7 +17,10 @@ export const GET = async () => {
             orderBy: { id: "asc" },
         }),
         prisma.plug.findMany({ orderBy: { id: "asc" } }),
-        prisma.scene.findMany({ include: { devices: { orderBy: { deviceId: "asc" } } }, orderBy: { id: "asc" } }),
+        prisma.scene.findMany({
+            include: { devices: { include: { device: true }, orderBy: { deviceId: "asc" } }, plugs: true },
+            orderBy: { id: "asc" },
+        }),
     ]);
     const now = new Date();
     const state: HomeState = {
@@ -32,7 +35,18 @@ export const GET = async () => {
             ...look(device),
         })),
         plugs: plugs.map(({ id, name, mqttPrefix, on, online, power }) => ({ id, name, mqttPrefix, on, online, power })),
-        scenes: scenes.map(({ id, name, devices: looks }) => ({ id, name, looks: looks.map(look) })),
+        scenes: scenes.map(({ id, name, devices, plugs: recorded }): SceneInfo => {
+            const targets = sceneTargets(recorded, devices.map(({ device }) => device));
+            return {
+                id,
+                name,
+                looks: devices.map(({ device, ...saved }) => ({
+                    ...look(saved),
+                    type: device.type,
+                    powered: device.plugId === null || targets.get(device.plugId) === true,
+                })),
+            };
+        }),
     };
     return Response.json(state);
 };

@@ -97,6 +97,142 @@ body {
   mask: radial-gradient(circle, #000 40%, transparent 46%) 0 0 / 12.5% 12.5%;
 }
 
+/* A scene's lights on one wall, above the scene's name. --paint and --level as above. */
+.scene {
+  background: linear-gradient(#262a28, #161918);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: box-shadow 0.2s;
+}
+
+.scene:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+
+.scene-picture {
+  position: absolute;
+  inset: 0 1rem 3.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.875rem;
+}
+
+.scene-picture > *,
+.scene-picture .strip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* Everything that shines is drawn over a dark version of itself */
+.scene-picture .strip > *,
+.scene-picture .bulb > *,
+.scene-picture .matrix > * {
+  position: absolute;
+  background:
+    linear-gradient(rgb(74 81 78 / calc(1 - var(--level) * 100)) 0 0),
+    var(--paint);
+}
+
+.scene-picture .strips {
+  display: flex;
+  flex-direction: column;
+  min-width: 48%;
+  padding-top: 1.25rem;
+}
+
+.scene-picture .strips:has(> :only-child) {
+  padding-top: 2.25rem;
+}
+
+/* Strips hang alternately to the left and to the right, like lit shelves */
+.scene-picture .strip {
+  width: 80%;
+}
+
+.scene-picture .strip:only-child {
+  width: 100%;
+}
+
+.scene-picture .strip:nth-child(even) {
+  align-self: flex-end;
+}
+
+.scene-picture .strip > * {
+  inset: 0 0 auto;
+  height: 5px;
+  border-radius: 99px;
+}
+
+.scene-picture .strip::after {
+  content: "";
+  position: absolute;
+  inset: 5px 0 auto;
+  height: 34px;
+  background: var(--paint);
+  opacity: calc(var(--level) * 0.38);
+  mask-image:
+    linear-gradient(#000, transparent),
+    linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
+  mask-composite: intersect;
+}
+
+.scene-picture .bulb,
+.scene-picture .matrix {
+  flex: 0 1 4rem;
+}
+
+.scene-picture .bulb::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  height: 36%;
+  translate: -50% 0;
+  background: #59605d;
+}
+
+.scene-picture .bulb > * {
+  top: 34%;
+  left: 50%;
+  width: min(100%, 2.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 0;
+}
+
+.scene-picture .matrix > * {
+  top: 1.25rem;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  mask: radial-gradient(circle, #000 40%, transparent 48%) 0 0 / 12.5% 12.5%;
+}
+
+.scene-picture .bulb::after,
+.scene-picture .matrix::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: var(--paint);
+  opacity: calc(var(--level) * 0.3);
+  mask-image: radial-gradient(closest-side, #000 20%, transparent);
+}
+
+/* As large as the light itself, then scaled up around its middle */
+.scene-picture .bulb::after {
+  top: 34%;
+  width: min(100%, 2.25rem);
+  scale: 2.5;
+}
+
+.scene-picture .matrix::after {
+  top: 1.25rem;
+  width: 100%;
+  scale: 1.6;
+}
+
 /* A native range input on top of a track that is drawn separately */
 .slider {
   appearance: none;
