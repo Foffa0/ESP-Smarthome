@@ -7,6 +7,7 @@
   color-scheme: dark;
   --bg: #131514;
   --panel: #1e2120;
+  --band: #252927;
   --ink: #eef0ee;
   --muted: #9ba39f;
   --line: #333836;
@@ -97,11 +98,23 @@ body {
   mask: radial-gradient(circle, #000 40%, transparent 46%) 0 0 / 12.5% 12.5%;
 }
 
+/* A lighter zone across the whole window, from its top edge to the end of the element. The shadow
+   does the filling, because unlike a wider element it can't make the page scroll sideways. */
+.band {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(-100vmax -100vmax 0);
+}
+
 /* A scene's lights on one wall, above the scene's name. --paint and --level as above. */
 .scene {
-  background: linear-gradient(#262a28, #161918);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: linear-gradient(#191c1b, #0f1110);
+  box-shadow: inset 0 0 0 1px transparent;
   transition: box-shadow 0.2s;
+}
+
+.scenes {
+  scrollbar-width: none;
 }
 
 .scene:enabled:hover {
