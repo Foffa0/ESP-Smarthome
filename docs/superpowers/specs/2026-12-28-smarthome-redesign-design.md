@@ -157,7 +157,7 @@ Lights                       [+ Add plug] [Edit]
 - A light counts as on when it is connected and its brightness is above 0.
 - Power draw is shown per plug, only while on.
 - Scene buttons show small swatches of the looks they contain.
-- Saving a scene asks for a name, a color fade and a brightness fade. The fade sliders run from "Instant" to "Slow".
+- Saving a scene asks for a name, a color fade and a brightness fade. The fade sliders run from "Instant" to "Slow". The name and fades can be changed later.
 - Edit mode offers deletion of scenes and lights, and editing or deletion of plugs. Deleting asks first.
 
 ### Light page

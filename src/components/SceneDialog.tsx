@@ -1,7 +1,9 @@
 "use client"
 import { useState, type FormEvent } from "react";
+import type { SceneInfo } from "@db/data";
 import type { HomeControls } from "@lib/useHome";
 import Button from "@components/Button";
+import ConfirmDialog from "@components/ConfirmDialog";
 import Dialog from "@components/Dialog";
 import Slider from "@components/Slider";
 import TextField from "@components/TextField";
@@ -17,24 +19,41 @@ function FadeSlider(props: { label: string; value: number; max: number; onCommit
     );
 }
 
-export default function SceneDialog({ home, onClose }: { home: HomeControls; onClose(): void }) {
-    const [name, setName] = useState("");
-    const [fadeTime, setFadeTime] = useState(1);
-    const [dimmerFadeTime, setDimmerFadeTime] = useState(1);
+// Saves the current lights as a new scene, or edits the given one
+export default function SceneDialog({ scene, home, onClose }: { scene?: SceneInfo; home: HomeControls; onClose(): void }) {
+    const [name, setName] = useState(scene?.name ?? "");
+    const [fadeTime, setFadeTime] = useState(scene?.fadeTime ?? 1);
+    const [dimmerFadeTime, setDimmerFadeTime] = useState(scene?.dimmerFadeTime ?? 1);
     const [busy, setBusy] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+
+    if (scene && deleting) {
+        return (
+            <ConfirmDialog
+                title={`Delete ${scene.name}?`}
+                body="The lights stay as they are."
+                action="Delete"
+                onConfirm={async () => { await home.call("/api/scene/deleteScene", { id: scene.id }); }}
+                onClose={onClose}
+            />
+        );
+    }
 
     const save = async (event: FormEvent) => {
         event.preventDefault();
         setBusy(true);
-        const saved = await home.call("/api/scene/setScene", { name: name.trim(), fadeTime, dimmerFadeTime });
+        const fields = { name: name.trim(), fadeTime, dimmerFadeTime };
+        const saved = scene
+            ? await home.call("/api/scene/updateScene", { id: scene.id, ...fields })
+            : await home.call("/api/scene/setScene", fields);
         setBusy(false);
         if (saved) onClose();
     };
 
     return (
-        <Dialog title="Save scene" onClose={onClose}>
+        <Dialog title={scene ? `Edit ${scene.name}` : "Save scene"} onClose={onClose}>
             <form onSubmit={save} className="grid gap-5">
-                <p className="text-muted">Saves how all lights look now, and which plugs are on.</p>
+                {!scene && <p className="text-muted">Saves how all lights look now, and which plugs are on.</p>}
                 <TextField
                     label="Name"
                     value={name}
@@ -46,9 +65,12 @@ export default function SceneDialog({ home, onClose }: { home: HomeControls; onC
                 />
                 <FadeSlider label="Color fade" value={fadeTime} max={100} onCommit={setFadeTime} />
                 <FadeSlider label="Brightness fade" value={dimmerFadeTime} max={50} onCommit={setDimmerFadeTime} />
-                <div className="flex justify-end gap-3">
+                <div className="flex flex-wrap justify-end gap-3">
+                    {scene && (
+                        <Button className="mr-auto text-danger max-sm:order-last max-sm:w-full" onClick={() => setDeleting(true)}>Delete scene</Button>
+                    )}
                     <Button onClick={onClose}>Cancel</Button>
-                    <Button type="submit" kind="primary" busy={busy}>Save scene</Button>
+                    <Button type="submit" kind="primary" busy={busy}>{scene ? "Save" : "Save scene"}</Button>
                 </div>
             </form>
         </Dialog>

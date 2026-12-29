@@ -35,11 +35,14 @@ export const GET = async () => {
             ...look(device),
         })),
         plugs: plugs.map(({ id, name, mqttPrefix, on, online, power }) => ({ id, name, mqttPrefix, on, online, power })),
-        scenes: scenes.map(({ id, name, devices, plugs: recorded }): SceneInfo => {
+        scenes: scenes.map(({ id, name, fadeTime, dimmerFadeTime, devices, plugs: recorded }): SceneInfo => {
             const targets = sceneTargets(recorded, devices.map(({ device }) => device));
             return {
                 id,
                 name,
+                // What the firmware makes of 0, which older scenes can have
+                fadeTime: fadeTime || 50,
+                dimmerFadeTime: dimmerFadeTime || 1,
                 looks: devices.map(({ device, ...saved }) => ({
                     ...look(saved),
                     type: device.type,

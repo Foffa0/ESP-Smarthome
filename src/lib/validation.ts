@@ -78,13 +78,17 @@ export const parseLookUpdate = async (request: Request): Promise<Look & { id: nu
     return { id: int(body, "id", 0, MAX_INT), mode, parameter, brightness: int(body, "brightness", 0, 255) };
 };
 
-export const parseScene = async (request: Request) => {
+const sceneFields = (body: Body) => ({
+    name: text(body, "name", 100),
+    fadeTime: int(body, "fadeTime", 0, 100),
+    dimmerFadeTime: int(body, "dimmerFadeTime", 0, 50),
+});
+
+export const parseScene = async (request: Request) => sceneFields(await parseBody(request));
+
+export const parseSceneUpdate = async (request: Request) => {
     const body = await parseBody(request);
-    return {
-        name: text(body, "name", 100),
-        fadeTime: int(body, "fadeTime", 0, 100),
-        dimmerFadeTime: int(body, "dimmerFadeTime", 0, 50),
-    };
+    return { id: int(body, "id", 0, MAX_INT), ...sceneFields(body) };
 };
 
 const boolean = (body: Body, field: string): boolean => {

@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { POST as activate } from "@app/api/scene/activateScene/route";
 import { POST as deleteScene } from "@app/api/scene/deleteScene/route";
 import { POST as setScene } from "@app/api/scene/setScene/route";
+import { POST as updateScene } from "@app/api/scene/updateScene/route";
 import { getMqtt } from "@lib/mqtt";
 import { brokerDown, connectSite, db, post, resetDb, seedLight, seedPlug, until } from "../helpers";
 import { FakeEsp } from "../sim/esp";
@@ -143,6 +144,31 @@ it("applies the rest after a light and a plug were deleted", async () => {
     expect([response.status, await response.json()]).toEqual([200, { failedPlugs: [] }]);
     expect(await light(2)).toMatchObject(look(70));
     expect(b.shelly.on).toBe(true);
+});
+
+it("changes a scene's name and fades, and nothing else", async () => {
+    const plug = await seedPlug();
+    await seedLight({ id: 1, ...look(1) });
+    const { id } = await scene({ 1: 60 }, { [plug.id]: true });
+    const other = await scene({ 1: 70 });
+    expect((await post(updateScene, { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40 })).status).toBe(200);
+    const saved = await db.scene.findUniqueOrThrow({ where: { id }, include: { devices: true, plugs: true } });
+    expect(saved).toMatchObject({
+        name: "Cinema", fadeTime: 80, dimmerFadeTime: 40,
+        devices: [{ deviceId: 1, ...look(60) }], plugs: [{ plugId: plug.id, on: true }],
+    });
+    expect(await db.scene.findUniqueOrThrow({ where: { id: other.id } })).toEqual(other);
+    expect(await light(1)).toMatchObject(look(1));
+});
+
+it("rejects bad changes to a scene", async () => {
+    const { id } = await scene({});
+    const fields = { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40 };
+    expect((await post(updateScene, { ...fields, id: 999999 })).status).toBe(404);
+    for (const bad of [{ name: " " }, { fadeTime: 101 }, { dimmerFadeTime: 51 }, { fadeTime: "5" }]) {
+        expect((await post(updateScene, { ...fields, ...bad })).status).toBe(400);
+    }
+    expect(await db.scene.findUniqueOrThrow({ where: { id } })).toMatchObject({ name: "Movie", fadeTime: 20, dimmerFadeTime: 10 });
 });
 
 it("rejects unknown scenes and deletes known ones", async () => {

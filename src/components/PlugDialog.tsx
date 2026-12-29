@@ -98,7 +98,7 @@ export default function PlugDialog({ plug, lights, plugs, home, onClose }: {
                 )}
                 <div className="flex flex-wrap justify-end gap-3">
                     {plug && (
-                        <Button className="mr-auto text-danger" onClick={() => setDeleting(true)}>Delete plug</Button>
+                        <Button className="mr-auto text-danger max-sm:order-last max-sm:w-full" onClick={() => setDeleting(true)}>Delete plug</Button>
                     )}
                     <Button onClick={onClose}>Cancel</Button>
                     <Button type="submit" kind="primary" busy={busy}>{plug ? "Save" : "Add plug"}</Button>

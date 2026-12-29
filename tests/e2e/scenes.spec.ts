@@ -57,15 +57,59 @@ test("needs a name", async ({ page, esp }) => {
     expect(await db.scene.count()).toBe(0);
 });
 
-test("asks before deleting a scene", async ({ page }) => {
-    await db.scene.create({ data: { name: "Movie" } });
+const openEditor = async (page: Page, name: string) => {
     await page.goto("/");
     await page.getByRole("region", { name: "Scenes" }).getByRole("button", { name: "Edit" }).click();
-    await page.getByRole("button", { name: "Delete Movie" }).click();
+    await page.getByRole("button", { name: `Edit ${name}` }).click();
+};
+
+test("changes a scene's name and fades", async ({ page, esp }) => {
+    const strip = await esp();
+    await db.scene.create({
+        data: {
+            name: "Movie", fadeTime: 20, dimmerFadeTime: 10,
+            devices: { create: [{ deviceId: 1, mode: 0, parameter: "7,7,7", brightness: 9 }] },
+        },
+    });
+    await openEditor(page, "Movie");
+    const color = dialog(page).getByRole("slider", { name: "Color fade" });
+    const brightness = dialog(page).getByRole("slider", { name: "Brightness fade" });
+    await expect(color).toHaveValue("20");
+    await expect(brightness).toHaveValue("10");
+    await dialog(page).getByLabel("Name").fill("Cinema");
+    await color.press("End");
+    await brightness.press("ArrowRight");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(dialog(page)).toBeHidden();
+
+    await page.getByRole("button", { name: "Edit Cinema" }).click();
+    await expect(color).toHaveValue("100");
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    strip.received = [];
+    await page.getByRole("button", { name: "Cinema" }).click();
+    await until(() => strip.received.length === 1);
+    expect(strip.received[0]).toEqual({ mode: 0, parameter: "7,7,7", brightness: 9, fadeRate: 100, dimmerFadeRate: 11 });
+});
+
+test("keeps Cancel and Save side by side on phones", async ({ page }) => {
+    await db.scene.create({ data: { name: "Movie" } });
+    await page.setViewportSize({ width: 320, height: 740 });
+    await openEditor(page, "Movie");
+    const top = async (name: string) => (await dialog(page).getByRole("button", { name }).boundingBox())!.y;
+    expect(await top("Save")).toBe(await top("Cancel"));
+    expect(await top("Delete scene")).toBeGreaterThan(await top("Save"));
+});
+
+test("asks before deleting a scene", async ({ page }) => {
+    await db.scene.create({ data: { name: "Movie" } });
+    await openEditor(page, "Movie");
+    await dialog(page).getByRole("button", { name: "Delete scene" }).click();
     await expect(dialog(page).getByRole("heading", { name: "Delete Movie?" })).toBeVisible();
+    expect(await db.scene.count()).toBe(1);
     await dialog(page).getByRole("button", { name: "Delete", exact: true }).click();
     await until(async () => (await db.scene.count()) === 0);
-    await expect(page.getByRole("button", { name: "Delete Movie" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Edit Movie" })).toBeHidden();
 });
 
 test("scenes come after the lights and line up with them on every screen", async ({ page, esp }) => {

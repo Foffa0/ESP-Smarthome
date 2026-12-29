@@ -40,6 +40,8 @@ export interface SceneLook extends Look {
 export interface SceneInfo {
     id: number,
     name: string,
+    fadeTime: number, // milliseconds per step of a color fade, 1 is instant
+    dimmerFadeTime: number, // the same for brightness
     looks: SceneLook[],
 }
 

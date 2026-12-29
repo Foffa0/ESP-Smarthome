@@ -3,7 +3,6 @@ import { useState } from "react";
 import type { SceneInfo } from "@db/data";
 import type { HomeControls } from "@lib/useHome";
 import Button from "@components/Button";
-import ConfirmDialog from "@components/ConfirmDialog";
 import { GRID } from "@components/grid";
 import ScenePicture from "@components/ScenePicture";
 import SceneDialog from "@components/SceneDialog";
@@ -13,8 +12,7 @@ const list = new Intl.ListFormat("en");
 
 export default function ScenesBar({ home }: { home: HomeControls }) {
     const [editing, setEditing] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [deleting, setDeleting] = useState<SceneInfo | null>(null);
+    const [dialog, setDialog] = useState<{ scene?: SceneInfo } | null>(null);
     const [activating, setActivating] = useState<number | null>(null);
     const scenes = home.state?.scenes ?? [];
 
@@ -31,7 +29,7 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
         <section aria-labelledby="scenes">
             <div className="mb-4 flex flex-wrap items-center gap-2">
                 <h2 id="scenes" className="mr-auto text-3xl font-semibold tracking-tight max-[359px]:text-2xl">Scenes</h2>
-                {home.state && home.state.lights.length > 0 && <Button onClick={() => setSaving(true)}>Save scene</Button>}
+                {home.state && home.state.lights.length > 0 && <Button onClick={() => setDialog({})}>Save scene</Button>}
                 {scenes.length > 0 && (
                     <Button aria-pressed={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</Button>
                 )}
@@ -47,30 +45,21 @@ export default function ScenesBar({ home }: { home: HomeControls }) {
                     <button
                         key={scene.id}
                         type="button"
-                        aria-label={editing ? `Delete ${scene.name}` : scene.name}
+                        aria-label={editing ? `Edit ${scene.name}` : scene.name}
                         aria-busy={activating === scene.id || undefined}
                         disabled={!editing && (!home.usable || activating !== null)}
-                        onClick={() => (editing ? setDeleting(scene) : activate(scene))}
+                        onClick={() => (editing ? setDialog({ scene }) : activate(scene))}
                         className={`scene relative h-36 min-w-0 overflow-hidden rounded-3xl text-left disabled:opacity-60 sm:h-44 ${activating === scene.id ? "animate-pulse" : ""}`}
                     >
                         <ScenePicture looks={scene.looks} />
                         <span className="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-3 px-4 pb-3.5">
                             <span className="truncate text-xl font-semibold leading-tight">{scene.name}</span>
-                            {editing && <span className="font-semibold text-danger">Delete</span>}
+                            {editing && <span className="font-semibold">Edit</span>}
                         </span>
                     </button>
                 ))}
             </div>
-            {saving && <SceneDialog home={home} onClose={() => setSaving(false)} />}
-            {deleting && (
-                <ConfirmDialog
-                    title={`Delete ${deleting.name}?`}
-                    body="The lights stay as they are."
-                    action="Delete"
-                    onConfirm={async () => { await home.call("/api/scene/deleteScene", { id: deleting.id }); }}
-                    onClose={() => setDeleting(null)}
-                />
-            )}
+            {dialog && <SceneDialog scene={dialog.scene} home={home} onClose={() => setDialog(null)} />}
         </section>
     );
 }

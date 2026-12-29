@@ -30,7 +30,7 @@ it("returns everything the browser needs and publishes nothing", async () => {
     const plug = await seedPlug({ power: 12 });
     await seedLight({ id: 1, name: "Off", plugId: (await seedPlug({ name: "B", mqttPrefix: "b", on: false })).id });
     await seedLight({ id: 2, name: "Booting", status: 0, plugId: plug.id });
-    await db.scene.create({ data: { name: "Movie", devices: { create: [{ deviceId: 1, mode: 0, parameter: "1,2,3", brightness: 9 }] } } });
+    await db.scene.create({ data: { name: "Movie", fadeTime: 20, dimmerFadeTime: 10, devices: { create: [{ deviceId: 1, mode: 0, parameter: "1,2,3", brightness: 9 }] } } });
 
     const s = await state();
     expect(s.connected).toBe(true);
@@ -40,9 +40,17 @@ it("returns everything the browser needs and publishes nothing", async () => {
         mode: 0, parameter: "255,200,0", brightness: 255,
     });
     expect(s.plugs[0]).toEqual({ id: plug.id, name: "Desk plug", mqttPrefix: "desk", on: true, online: true, power: 12 });
-    expect(s.scenes).toEqual([{ id: expect.any(Number), name: "Movie", looks: [{ type: 0, powered: true, mode: 0, parameter: "1,2,3", brightness: 9 }] }]);
+    expect(s.scenes).toEqual([{
+        id: expect.any(Number), name: "Movie", fadeTime: 20, dimmerFadeTime: 10,
+        looks: [{ type: 0, powered: true, mode: 0, parameter: "1,2,3", brightness: 9 }],
+    }]);
     await wait();
     expect(esp.received).toEqual([]);
+});
+
+it("returns the fades that lights really use for a scene without any", async () => {
+    await db.scene.create({ data: { name: "Old", fadeTime: 0, dimmerFadeTime: 0 } });
+    expect((await state()).scenes[0]).toMatchObject({ fadeTime: 50, dimmerFadeTime: 1 });
 });
 
 it("tells which lights a scene leaves without power", async () => {
