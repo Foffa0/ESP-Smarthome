@@ -4,11 +4,10 @@ import type { PlugInfo } from "@db/data";
 import { groupLights } from "@lib/home";
 import type { HomeControls } from "@lib/useHome";
 import Button from "@components/Button";
+import { GRID } from "@components/grid";
 import LightTile from "@components/LightTile";
 import PlugDialog from "@components/PlugDialog";
 import PlugGroup from "@components/PlugGroup";
-
-const GRID = "grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4";
 
 export default function Lights({ home }: { home: HomeControls }) {
     const [editing, setEditing] = useState(false);

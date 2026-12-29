@@ -13,9 +13,9 @@ export default function Home() {
             <h1 className="sr-only">
                 {home.state ? summary(home.state.lights) : "Your lights"}
             </h1>
-            <ScenesBar home={home} />
-            <hr className="divider my-8 sm:my-10" />
             <Lights home={home} />
+            <hr className="divider my-8 sm:my-10" />
+            <ScenesBar home={home} />
         </div>
     );
 }
