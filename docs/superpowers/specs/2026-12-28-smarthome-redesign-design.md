@@ -111,6 +111,7 @@ Known limit: a light without a plug that connects or drops while the site itself
 ### Scenes
 
 - Saving a scene records each light's look and each plug's last reported state, even if the plug is offline at that moment. A plug that has never reported is not recorded **(my call)**.
+- A scene has the setting "Control plugs", which is off by default. The points about plugs below only apply when it is on. Otherwise a scene leaves all plugs alone, and lights without power get their look when they next start.
 - Activating a scene switches its plugs, saves each light's look, and sends it with the scene's fades to lights whose plug isn't being turned off.
 - Lights that are starting receive their look when they register, without a fade.
 - Lights whose plug the scene turns off get their look saved but not sent.
@@ -157,7 +158,7 @@ Lights                       [+ Add plug] [Edit]
 - A light counts as on when it is connected and its brightness is above 0.
 - Power draw is shown per plug, only while on.
 - Scene buttons show small swatches of the looks they contain.
-- Saving a scene asks for a name, a color fade and a brightness fade. The fade sliders run from "Instant" to "Slow". The name and fades can be changed later.
+- Saving a scene asks for a name, a color fade and a brightness fade. The fade sliders run from "Instant" to "Slow". If there are plugs, it also asks whether the scene controls them. All of this can be changed later.
 - Edit mode offers deletion of scenes and lights, and editing or deletion of plugs. Deleting asks first.
 
 ### Light page

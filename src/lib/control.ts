@@ -66,7 +66,9 @@ export const activateScene = async (id: number): Promise<{ failedPlugs: string[]
             data: { mode, parameter: normalizeParameter(mode, parameter), brightness },
         })));
 
-    const targets = sceneTargets(scene.plugs, scene.devices.map(({ device }) => device));
+    const targets = scene.controlsPlugs
+        ? sceneTargets(scene.plugs, scene.devices.map(({ device }) => device))
+        : new Map<number, boolean>();
     for (const { device, ...look } of scene.devices) {
         const losesPower = device.plugId !== null && targets.get(device.plugId) === false;
         if (!losesPower) publish(sceneMessage(device.id, look, scene.fadeTime, scene.dimmerFadeTime));

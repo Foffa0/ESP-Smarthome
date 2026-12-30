@@ -82,6 +82,7 @@ const sceneFields = (body: Body) => ({
     name: text(body, "name", 100),
     fadeTime: int(body, "fadeTime", 0, 100),
     dimmerFadeTime: int(body, "dimmerFadeTime", 0, 50),
+    controlsPlugs: boolean(body, "controlsPlugs"),
 });
 
 export const parseScene = async (request: Request) => sceneFields(await parseBody(request));

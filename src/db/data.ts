@@ -42,6 +42,7 @@ export interface SceneInfo {
     name: string,
     fadeTime: number, // milliseconds per step of a color fade, 1 is instant
     dimmerFadeTime: number, // the same for brightness
+    controlsPlugs: boolean, // whether it also switches the plugs
     looks: SceneLook[],
 }
 

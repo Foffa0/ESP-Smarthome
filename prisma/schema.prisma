@@ -61,6 +61,7 @@ model Scene {
   name String
   fadeTime Int @default(0)
   dimmerFadeTime Int @default(0)
+  controlsPlugs Boolean @default(false) // whether it also switches the plugs
   devices DeviceData[]
   plugs ScenePlug[]
 }

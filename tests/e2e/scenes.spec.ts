@@ -13,6 +13,7 @@ test("saves a scene and brings it back", async ({ page, esp, shelly }) => {
     await dialog(page).getByLabel("Name").fill("Movie");
     await dialog(page).getByRole("slider", { name: "Color fade" }).press("End");
     await dialog(page).getByRole("slider", { name: "Brightness fade" }).press("ArrowRight");
+    await dialog(page).getByRole("switch", { name: "Control plugs" }).click();
     await dialog(page).getByRole("button", { name: "Save scene" }).click();
     await expect(dialog(page)).toBeHidden();
     const movie = page.getByRole("button", { name: "Movie" });
@@ -35,6 +36,7 @@ test("names the plugs that didn't respond", async ({ page, esp }) => {
     await db.scene.create({
         data: {
             name: "Movie",
+            controlsPlugs: true,
             devices: { create: [{ deviceId: 1, mode: 0, parameter: "7,7,7", brightness: 9 }] },
             plugs: { create: [{ plugId: id, on: false }] },
         },
@@ -90,6 +92,43 @@ test("changes a scene's name and fades", async ({ page, esp }) => {
     await page.getByRole("button", { name: "Cinema" }).click();
     await until(() => strip.received.length === 1);
     expect(strip.received[0]).toEqual({ mode: 0, parameter: "7,7,7", brightness: 9, fadeRate: 100, dimmerFadeRate: 11 });
+});
+
+test("lets a scene control the plugs, or not", async ({ page, esp, shelly }) => {
+    const strip = await esp({ parameter: "1,2,3" });
+    const plug = await shelly({ on: true, lights: [strip] });
+    await db.scene.create({
+        data: {
+            name: "Night",
+            devices: { create: [{ deviceId: 1, mode: 0, parameter: "7,7,7", brightness: 9 }] },
+            plugs: { create: [{ plugId: plug.id, on: false }] },
+        },
+    });
+    await page.goto("/");
+    strip.received = [];
+    await page.getByRole("button", { name: "Night" }).click();
+    await until(() => strip.received.length === 1);
+    expect(plug.commands).toEqual([]);
+
+    await openEditor(page, "Night");
+    const control = dialog(page).getByRole("switch", { name: "Control plugs" });
+    await expect(control).not.toBeChecked();
+    await control.click();
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(dialog(page)).toBeHidden();
+    await page.getByRole("button", { name: "Edit Night" }).click();
+    await expect(control).toBeChecked();
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "Done" }).click();
+    await page.getByRole("button", { name: "Night" }).click();
+    await until(() => !plug.on);
+});
+
+test("doesn't mention plugs when there are none", async ({ page }) => {
+    await db.scene.create({ data: { name: "Movie" } });
+    await openEditor(page, "Movie");
+    await expect(dialog(page).getByRole("slider", { name: "Color fade" })).toBeVisible();
+    await expect(dialog(page).getByRole("switch")).toHaveCount(0);
 });
 
 test("keeps Cancel and Save side by side on phones", async ({ page }) => {

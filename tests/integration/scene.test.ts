@@ -46,9 +46,9 @@ const lightUp = async (id: number, plugId: number | null = null) => {
     return esp;
 };
 
-const scene = (looks: Record<number, number>, plugs: Record<number, boolean> = {}) => db.scene.create({
+const scene = (looks: Record<number, number>, plugs: Record<number, boolean> = {}, controlsPlugs = true) => db.scene.create({
     data: {
-        name: "Movie", fadeTime: 20, dimmerFadeTime: 10,
+        name: "Movie", fadeTime: 20, dimmerFadeTime: 10, controlsPlugs,
         devices: { create: Object.entries(looks).map(([id, n]) => ({ deviceId: Number(id), ...look(n) })) },
         plugs: { create: Object.entries(plugs).map(([id, on]) => ({ plugId: Number(id), on })) },
     },
@@ -59,9 +59,9 @@ it("saves looks and the last known state of plugs", async () => {
     const offline = await seedPlug({ name: "Offline", mqttPrefix: "b", on: false, online: false });
     await seedPlug({ name: "New", mqttPrefix: "c", on: null });
     await seedLight({ id: 1, ...look(7), plugId: on.id });
-    expect((await post(setScene, { name: "Movie", fadeTime: 5, dimmerFadeTime: 6 })).status).toBe(200);
+    expect((await post(setScene, { name: "Movie", fadeTime: 5, dimmerFadeTime: 6, controlsPlugs: true })).status).toBe(200);
     const saved = await db.scene.findFirstOrThrow({ include: { devices: true, plugs: { orderBy: { plugId: "asc" } } } });
-    expect(saved).toMatchObject({ name: "Movie", fadeTime: 5, dimmerFadeTime: 6 });
+    expect(saved).toMatchObject({ name: "Movie", fadeTime: 5, dimmerFadeTime: 6, controlsPlugs: true });
     expect(saved.devices).toMatchObject([{ deviceId: 1, ...look(7) }]);
     expect(saved.plugs.map((p) => [p.plugId, p.on])).toEqual([[on.id, true], [offline.id, false]]);
 });
@@ -83,6 +83,28 @@ it("switches plugs, saves all looks, and sends them with the scene's fades", asy
     expect(espA.received).toEqual([]);
     expect(await light(11)).toMatchObject(look(30));
     expect(await light(12)).toMatchObject(look(40));
+});
+
+it("leaves the plugs alone unless the scene controls them", async () => {
+    const a = await plugIn("A", true);
+    const b = await plugIn("B", false);
+    await seedPlug({ name: "Gone", mqttPrefix: "gone", online: false });
+    const espA = await lightUp(17, a.id);
+    await seedLight({ id: 18, status: 0, ...look(1), plugId: b.id });
+    const { id } = await scene({ 17: 30, 18: 40 }, { [a.id]: false, [b.id]: true }, false);
+
+    const response = await post(activate, { id });
+    expect([response.status, await response.json()]).toEqual([200, { failedPlugs: [] }]);
+    await until(() => espA.received.length === 1);
+    expect(espA.received[0]).toMatchObject(look(30));
+    await wait();
+    expect([a.shelly.on, a.shelly.commands, b.shelly.on, b.shelly.commands]).toEqual([true, [], false, []]);
+    // For when somebody turns its plug on
+    expect(await light(18)).toMatchObject(look(40));
+});
+
+it("doesn't control plugs by default", async () => {
+    expect(await db.scene.create({ data: { name: "Movie" } })).toMatchObject({ controlsPlugs: false });
 });
 
 it("gives a light its scene look once it has started", async () => {
@@ -146,15 +168,15 @@ it("applies the rest after a light and a plug were deleted", async () => {
     expect(b.shelly.on).toBe(true);
 });
 
-it("changes a scene's name and fades, and nothing else", async () => {
+it("changes a scene's settings, and nothing else", async () => {
     const plug = await seedPlug();
     await seedLight({ id: 1, ...look(1) });
     const { id } = await scene({ 1: 60 }, { [plug.id]: true });
     const other = await scene({ 1: 70 });
-    expect((await post(updateScene, { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40 })).status).toBe(200);
+    expect((await post(updateScene, { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40, controlsPlugs: false })).status).toBe(200);
     const saved = await db.scene.findUniqueOrThrow({ where: { id }, include: { devices: true, plugs: true } });
     expect(saved).toMatchObject({
-        name: "Cinema", fadeTime: 80, dimmerFadeTime: 40,
+        name: "Cinema", fadeTime: 80, dimmerFadeTime: 40, controlsPlugs: false,
         devices: [{ deviceId: 1, ...look(60) }], plugs: [{ plugId: plug.id, on: true }],
     });
     expect(await db.scene.findUniqueOrThrow({ where: { id: other.id } })).toEqual(other);
@@ -163,9 +185,9 @@ it("changes a scene's name and fades, and nothing else", async () => {
 
 it("rejects bad changes to a scene", async () => {
     const { id } = await scene({});
-    const fields = { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40 };
+    const fields = { id, name: "Cinema", fadeTime: 80, dimmerFadeTime: 40, controlsPlugs: false };
     expect((await post(updateScene, { ...fields, id: 999999 })).status).toBe(404);
-    for (const bad of [{ name: " " }, { fadeTime: 101 }, { dimmerFadeTime: 51 }, { fadeTime: "5" }]) {
+    for (const bad of [{ name: " " }, { fadeTime: 101 }, { dimmerFadeTime: 51 }, { fadeTime: "5" }, { controlsPlugs: 1 }]) {
         expect((await post(updateScene, { ...fields, ...bad })).status).toBe(400);
     }
     expect(await db.scene.findUniqueOrThrow({ where: { id } })).toMatchObject({ name: "Movie", fadeTime: 20, dimmerFadeTime: 10 });

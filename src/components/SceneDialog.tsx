@@ -6,6 +6,7 @@ import Button from "@components/Button";
 import ConfirmDialog from "@components/ConfirmDialog";
 import Dialog from "@components/Dialog";
 import Slider from "@components/Slider";
+import Switch from "@components/Switch";
 import TextField from "@components/TextField";
 
 // The values are milliseconds per step of a fade, which wouldn't mean anything to anybody
@@ -24,6 +25,7 @@ export default function SceneDialog({ scene, home, onClose }: { scene?: SceneInf
     const [name, setName] = useState(scene?.name ?? "");
     const [fadeTime, setFadeTime] = useState(scene?.fadeTime ?? 1);
     const [dimmerFadeTime, setDimmerFadeTime] = useState(scene?.dimmerFadeTime ?? 1);
+    const [controlsPlugs, setControlsPlugs] = useState(scene?.controlsPlugs ?? false);
     const [busy, setBusy] = useState(false);
     const [deleting, setDeleting] = useState(false);
 
@@ -42,7 +44,7 @@ export default function SceneDialog({ scene, home, onClose }: { scene?: SceneInf
     const save = async (event: FormEvent) => {
         event.preventDefault();
         setBusy(true);
-        const fields = { name: name.trim(), fadeTime, dimmerFadeTime };
+        const fields = { name: name.trim(), fadeTime, dimmerFadeTime, controlsPlugs };
         const saved = scene
             ? await home.call("/api/scene/updateScene", { id: scene.id, ...fields })
             : await home.call("/api/scene/setScene", fields);
@@ -53,7 +55,7 @@ export default function SceneDialog({ scene, home, onClose }: { scene?: SceneInf
     return (
         <Dialog title={scene ? `Edit ${scene.name}` : "Save scene"} onClose={onClose}>
             <form onSubmit={save} className="grid gap-5">
-                {!scene && <p className="text-muted">Saves how all lights look now, and which plugs are on.</p>}
+                {!scene && <p className="text-muted">Saves how all lights look now.</p>}
                 <TextField
                     label="Name"
                     value={name}
@@ -65,6 +67,19 @@ export default function SceneDialog({ scene, home, onClose }: { scene?: SceneInf
                 />
                 <FadeSlider label="Color fade" value={fadeTime} max={100} onCommit={setFadeTime} />
                 <FadeSlider label="Brightness fade" value={dimmerFadeTime} max={50} onCommit={setDimmerFadeTime} />
+                {home.state && home.state.plugs.length > 0 && (
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                            <p className="font-semibold">Control plugs</p>
+                            <p className="text-sm text-muted">
+                                {scene
+                                    ? "Turns plugs on or off, as they were when you saved the scene."
+                                    : "Turns plugs on or off, as they are now."}
+                            </p>
+                        </div>
+                        <Switch label="Control plugs" on={controlsPlugs} onChange={setControlsPlugs} />
+                    </div>
+                )}
                 <div className="flex flex-wrap justify-end gap-3">
                     {scene && (
                         <Button className="mr-auto text-danger max-sm:order-last max-sm:w-full" onClick={() => setDeleting(true)}>Delete scene</Button>

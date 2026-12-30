@@ -41,7 +41,7 @@ it("returns everything the browser needs and publishes nothing", async () => {
     });
     expect(s.plugs[0]).toEqual({ id: plug.id, name: "Desk plug", mqttPrefix: "desk", on: true, online: true, power: 12 });
     expect(s.scenes).toEqual([{
-        id: expect.any(Number), name: "Movie", fadeTime: 20, dimmerFadeTime: 10,
+        id: expect.any(Number), name: "Movie", fadeTime: 20, dimmerFadeTime: 10, controlsPlugs: false,
         looks: [{ type: 0, powered: true, mode: 0, parameter: "1,2,3", brightness: 9 }],
     }]);
     await wait();
@@ -60,7 +60,7 @@ it("tells which lights a scene leaves without power", async () => {
     const look = { mode: 0, parameter: "1,2,3", brightness: 9 };
     await db.scene.create({
         data: {
-            name: "Night",
+            name: "Night", controlsPlugs: true,
             devices: { create: [{ deviceId: 1, ...look }, { deviceId: 2, ...look }] },
             plugs: { create: [{ plugId: id, on: false }] },
         },
@@ -69,6 +69,8 @@ it("tells which lights a scene leaves without power", async () => {
         { ...look, type: 0, powered: false },
         { ...look, type: 2, powered: true },
     ]);
+    await db.scene.updateMany({ data: { controlsPlugs: false } });
+    expect((await state()).scenes[0].looks.map((l) => l.powered)).toEqual([true, true]);
 });
 
 it("returns a valid look for old data that doesn't fit its mode", async () => {
